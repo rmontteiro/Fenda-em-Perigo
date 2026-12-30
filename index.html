@@ -1,3597 +1,795 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Fenda em Perigo</title>
-<style>
-:root{
-  --ink:#103247;
-  --foam:#edfff7;
-  --gold:#ffdb6d;
-  --coral:#ff7262;
-  --aqua:#17b6c8;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{
-  margin:0;
-  padding:0;
-  width:100%;
-  height:100%;
-  height:100dvh;
-  overflow:hidden;
-  background:#042a46;
-  font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
-  color:var(--ink);
-  user-select:none;
-  -webkit-user-select:none;
-}
-body{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.shell{
-  width:100vw;
-  height:100vh;
-  height:100dvh;
-  max-width:100vw;
-  max-height:100dvh;
-  background:#e6fff7;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  position:relative;
-}
-.top{
-  flex:none;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:7px 12px;
-  background:linear-gradient(90deg,#cdfef0,#dcfcf7);
-  border-bottom:2px solid #9adbd0;
-  z-index:5;
-}
-.brand{
-  font-weight:1000;
-  letter-spacing:.04em;
-  font-size:clamp(14px,2.2vw,22px);
-  white-space:nowrap;
-}
-.brand span{color:#06748c}
-.hud{
-  display:flex;
-  gap:6px;
-  flex-wrap:wrap;
-  justify-content:flex-end;
-  align-items:center;
-}
-.chip{
-  background:#fff;
-  border:2px solid #9ed6cc;
-  padding:4px 9px;
-  border-radius:99px;
-  font-weight:800;
-  font-size:clamp(11px,1.4vw,13px);
-  white-space:nowrap;
-  transition:background .2s,transform .15s,border-color .2s;
-}
-.chip.flash-empty{
-  background:#ffd0c8 !important;
-  border-color:#e85642 !important;
-  transform:scale(1.08);
-}
-.chip.pizza-active{
-  background:#fff1a8 !important;
-  border-color:#f29f18 !important;
-  color:#6c3b00;
-  box-shadow:0 0 10px #ffcf4a99;
-}
-.icon-btn{
-  border:2px solid #7fc3b8;
-  background:#fff;
-  color:#09485e;
-  border-radius:99px;
-  padding:4px 10px;
-  font-weight:900;
-  font-size:clamp(11px,1.4vw,13px);
-  cursor:pointer;
-  transition:transform .12s,background .15s;
-}
-.icon-btn:hover{background:#e9fff9;transform:translateY(-1px)}
-.icon-btn:active{transform:scale(.95)}
-
-.stage{
-  position:relative;
-  flex:1;
-  min-height:0;
-  min-width:0;
-  background:#0a5c80;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.stage canvas{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  outline:none;
-}
-
-/* Overlays always above mobile buttons */
-.overlay{
-  position:absolute;
-  inset:0;
-  z-index:20;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:14px;
-  background:radial-gradient(circle at 50% 30%,#0c5c82cc,#032138e6);
-  backdrop-filter:blur(3px);
-}
-.overlay.hidden{display:none !important;pointer-events:none}
-
-/* Splash Opening Screen */
-.splash-panel{
-  position:relative;
-  width:min(680px,94%);
-  padding:clamp(18px,3.5vw,32px) clamp(16px,3vw,28px);
-  border-radius:26px;
-  background:linear-gradient(180deg,#086592dd 0%,#06436bdd 60%,#0a5a6fdd 100%);
-  border:4px solid #9df9ff;
-  box-shadow:0 18px 48px #00182b99,inset 0 0 40px #4ef3ff33;
-  text-align:center;
-  color:#fff;
-  overflow:hidden;
-}
-.splash-rays{
-  position:absolute;
-  inset:-20% -10%;
-  background:repeating-conic-gradient(from -15deg at 50% -10%,#ffffff16 0deg 10deg,transparent 10deg 26deg);
-  pointer-events:none;
-  animation:raysSway 8s ease-in-out infinite alternate;
-}
-@keyframes raysSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.splash-bubbles{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  overflow:hidden;
-}
-.splash-bubbles span{
-  position:absolute;
-  bottom:-28px;
-  border-radius:50%;
-  background:radial-gradient(circle at 30% 30%,#ffffffd9,#84f7ff55 58%,#ffffff11 100%);
-  border:1.5px solid #d7ffff88;
-  animation:bubbleUp linear infinite;
-}
-@keyframes bubbleUp{
-  0%{transform:translateY(0) translateX(0) scale(.7);opacity:0}
-  15%{opacity:.85}
-  85%{opacity:.85}
-  100%{transform:translateY(-420px) translateX(18px) scale(1.15);opacity:0}
-}
-.rainbow-title{
-  position:relative;
-  z-index:2;
-  margin:0 0 10px;
-  font-size:clamp(28px,5.6vw,54px);
-  font-weight:1000;
-  letter-spacing:.03em;
-  line-height:1.1;
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:2px 4px;
-  text-shadow:0 4px 0 #04253b,0 8px 18px #00142399;
-}
-.rainbow-title .ltr{
-  display:inline-block;
-  animation:bobLetter 2.1s ease-in-out infinite;
-  -webkit-text-stroke:1.5px #062b44;
-}
-.rainbow-title .space{width:clamp(10px,2vw,18px);display:inline-block}
-@keyframes bobLetter{
-  0%,100%{transform:translateY(0) rotate(-2deg)}
-  50%{transform:translateY(-7px) rotate(2deg)}
-}
-.splash-sub{
-  position:relative;
-  z-index:2;
-  margin:6px auto 18px;
-  max-width:500px;
-  font-size:clamp(13px,2vw,16px);
-  color:#defeff;
-  line-height:1.45;
-  text-shadow:0 2px 6px #021c2e;
-}
-.splash-badges{
-  position:relative;
-  z-index:2;
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-bottom:18px;
-}
-.splash-badge{
-  background:#ffffff1f;
-  border:1.5px solid #a8f8ff88;
-  border-radius:99px;
-  padding:4px 11px;
-  font-size:clamp(11px,1.5vw,13px);
-  font-weight:800;
-  color:#fff8cb;
-}
-
-/* Character Select Panel */
-.panel{
-  max-width:650px;
-  width:95%;
-  max-height:94%;
-  overflow:auto;
-  background:#f4fff7;
-  border:4px solid #fff;
-  border-radius:22px;
-  padding:clamp(12px,2.4vw,20px);
-  text-align:center;
-  box-shadow:0 14px 40px #001f3388;
-}
-.panel h1{
-  margin:0 0 6px;
-  font-size:clamp(20px,3.8vw,34px);
-  color:#076f87;
-}
-.panel p{margin:6px 0;line-height:1.4;font-size:clamp(12px,1.6vw,14px)}
-.select{
-  display:flex;
-  gap:10px;
-  justify-content:center;
-  flex-wrap:wrap;
-  margin:12px 0;
-}
-.pick{
-  border:3px solid #abd8d2;
-  border-radius:16px;
-  background:#fff;
-  padding:6px;
-  width:clamp(76px,13vw,112px);
-  cursor:pointer;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-  transition:transform .14s,border-color .14s,background .14s;
-}
-.pick img{width:clamp(54px,9vw,80px);height:clamp(54px,9vw,80px);object-fit:contain}
-.pick span{font-size:clamp(10px,1.3vw,12px);font-weight:900;color:#12445c}
-.pick.selected{
-  border-color:#f2a521;
-  background:#fff4c2;
-  transform:translateY(-3px);
-  box-shadow:0 4px 0 #e0ae3f;
-}
-.btn-row{
-  display:flex;
-  gap:10px;
-  justify-content:center;
-  flex-wrap:wrap;
-  margin-top:10px;
-}
-button.action{
-  position:relative;
-  z-index:2;
-  border:0;
-  border-radius:14px;
-  background:linear-gradient(180deg,#ffd147,#f29e18);
-  color:#382202;
-  padding:11px 22px;
-  font-size:clamp(14px,2vw,18px);
-  font-weight:1000;
-  cursor:pointer;
-  box-shadow:0 4px #b86a09;
-  transition:transform .12s,filter .12s;
-}
-button.action:hover{filter:brightness(1.06);transform:translateY(-1px)}
-button.action:active{transform:translateY(2px);box-shadow:0 2px #b86a09}
-button.action.secondary{
-  background:linear-gradient(180deg,#d8f4f8,#9fdce6);
-  color:#0a3b4e;
-  box-shadow:0 4px #5c9fab;
-}
-.small{font-size:12px;color:#456870;margin-top:8px}
-
-.bar{
-  flex:none;
-  padding:6px 12px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  background:#d5fef0;
-  border-top:2px solid #9adbd0;
-  font-size:12.5px;
-  font-weight:700;
-  z-index:5;
-}
-.bar #message{color:#084861;font-weight:800}
-
-/* Mobile Controls */
-.mobile{
-  display:none;
-  position:absolute;
-  z-index:10;
-  inset:auto 10px 10px 10px;
-  justify-content:space-between;
-  align-items:flex-end;
-  pointer-events:none;
-}
-.mobile.show{display:flex}
-.mobile .move,.mobile .actions{
-  display:flex;
-  gap:8px;
-  pointer-events:auto;
-  align-items:flex-end;
-}
-.mobile button{
-  border:2px solid #ffffffcc;
-  background:#072d47b8;
-  color:#fff;
-  border-radius:16px;
-  font-size:clamp(13px,2.5vw,20px);
-  font-weight:1000;
-  min-width:clamp(50px,8vw,74px);
-  height:clamp(50px,8vw,74px);
-  padding:0 10px;
-  touch-action:none;
-  user-select:none;
-  box-shadow:0 4px 12px #00192b77;
-  cursor:pointer;
-}
-.mobile button:active,.mobile button.pressed{transform:scale(.93);filter:brightness(1.18)}
-.mobile .crouch{background:#2d6f89cc}
-.mobile .jump{background:#eba018e0;color:#2e1d04}
-.mobile .throw{background:#d44b33e0;color:#fff}
-
-/* Portrait Rotate Warning on Mobile */
-.rotate{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:99;
-  place-items:center;
-  background:radial-gradient(circle at 50% 35%,#0b537a,#042036);
-  color:#fff;
-  text-align:center;
-  padding:28px;
-  font-size:clamp(20px,6vw,30px);
-  font-weight:900;
-}
-.rotate .phone-ico{
-  display:block;
-  font-size:66px;
-  margin-bottom:14px;
-  animation:turnPhone 1.5s ease-in-out infinite alternate;
-}
-.rotate small{
-  display:block;
-  margin-top:8px;
-  font-size:15px;
-  font-weight:600;
-  color:#b9f2ff;
-}
-@keyframes turnPhone{
-  from{transform:rotate(0deg)}
-  to{transform:rotate(90deg)}
-}
-
-@media (hover:none) and (pointer:coarse){
-  .mobile{display:flex}
-}
-@media (max-width:900px) and (orientation:landscape){
-  .top{padding:4px 8px;min-height:34px}
-  .brand{font-size:13px}
-  .chip,.icon-btn{font-size:10px;padding:2px 6px}
-  .bar{display:none}
-  .mobile{display:flex;inset:auto 8px 8px 8px}
-  .mobile button{min-width:52px;height:52px;font-size:13px;border-radius:14px}
-}
-@media (max-width:850px) and (orientation:portrait){
-  .shell{display:none}
-  .rotate{display:grid}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Bob Esponja: Jornada às Profundezas — Protótipo WebGL</title>
+  <style>
+    html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#02111b; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    #ui { position: fixed; left: 0; right: 0; top: 0; padding: 8px 12px; display: flex; gap: 12px; align-items: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; }
+    #hud { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+    .chip { background: rgba(0,0,0,.35); padding: 6px 10px; border-radius: 999px; font-weight: 600; }
+    #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; background: rgba(0,0,0,.45); color:#fff; padding:10px 14px; border-radius:12px; font-size:14px; display:none; }
+    #bigmsg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,.6); color:#fff; padding:18px 24px; border-radius:16px; font-size:20px; display:none; text-align:center; max-width: 80vw; }
+    #touch { position: fixed; bottom: 16px; left: 16px; right: 16px; display: none; gap: 8px; align-items: center; justify-content: space-between; }
+    .btn { pointer-events: auto; user-select:none; background: rgba(0,0,0,.35); color:#fff; padding:12px 16px; border-radius:14px; font-weight:700; border:1px solid rgba(255,255,255,.2); }
+    .stick { width: 96px; height: 96px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); position: relative; }
+    .knob { position:absolute; left: 50%; top:50%; width: 42px; height:42px; transform: translate(-50%,-50%); background: rgba(255,255,255,.35); border-radius:50%; }
+    #voice { position: fixed; right: 12px; bottom: 12px; background: rgba(0,0,0,.35); color:#fff; padding:8px 12px; border-radius: 999px; font-size: 12px; }
+    #minimap { position: fixed; right: 8px; top: 56px; width: 120px; height: 120px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 8px; }
+    canvas#map { width:100%; height:100%; }
+    #settings { position: fixed; top: 44px; left: 8px; background: rgba(0,0,0,.45); color:#fff; padding:8px 10px; border-radius: 8px; display:none; }
+    #settings label { display:flex; gap:6px; align-items:center; font-size:12px; margin: 4px 0; }
+  </style>
 </head>
 <body>
-<main class="shell" id="shell">
-  <header class="top">
-    <div class="brand">🌊 FENDA <span>EM PERIGO</span></div>
-    <div class="hud">
-      <div class="chip" id="phaseChip">Fase 1/6</div>
-      <div class="chip" id="lifeChip">❤️ Vidas: 4</div>
-      <div class="chip" id="energyChip">⚡ Energia: 100%</div>
-      <div class="chip" id="itemChip">🎒 Mochila: 3</div>
-      <div class="chip pizza-active" id="pizzaChip" style="display:none">🍕 7.0s</div>
-      <button class="icon-btn" id="musicBtn" type="button" title="Ligar/Silenciar música (M)">🔊 Música</button>
-      <button class="icon-btn" id="pauseBtn" type="button" title="Pausar (P)">⏸</button>
+  <div id="ui">
+    <div class="chip">🎮 WASD / Analógico • Espaço: Pular • E: Interagir • F: Lanterna</div>
+    <div id="hud">
+      <div class="chip" id="phase">Fase: 1/6</div>
+      <div class="chip" id="bubbles">Bolhas: 0</div>
+      <div class="chip" id="lantern">Lanterna: pronta</div>
     </div>
-  </header>
-
-  <section class="stage" id="stage">
-    <canvas id="game" width="960" height="540" tabindex="0" aria-label="Jogo Fenda em Perigo"></canvas>
-
-    <div class="mobile" id="mobileControls">
-      <div class="move">
-        <button id="leftBtn" type="button" aria-label="Esquerda">◀</button>
-        <button id="crouchBtn" class="crouch" type="button" aria-label="Agachar">⬇</button>
-        <button id="rightBtn" type="button" aria-label="Direita">▶</button>
-      </div>
-      <div class="actions">
-        <button class="jump" id="jumpBtn" type="button">PULAR</button>
-        <button class="throw" id="throwBtn" type="button">LANÇAR</button>
-      </div>
-    </div>
-
-    <!-- Splash Screen -->
-    <div class="overlay" id="splashOverlay">
-      <div class="splash-panel">
-        <div class="splash-rays"></div>
-        <div class="splash-bubbles" id="splashBubbles"></div>
-        <h1 class="rainbow-title" id="rainbowTitle" aria-label="Fenda em Perigo"></h1>
-        <p class="splash-sub">Uma aventura borbulhante pelo fundo do mar! Enfrente caranguejos nervosos, ostras mordedoras, baiacus venenosos, peixes elétricos e 6 chefes lendários.</p>
-        <div class="splash-badges">
-          <span class="splash-badge">🦀 6 Fases</span>
-          <span class="splash-badge">🪸 Corais Escaláveis</span>
-          <span class="splash-badge">🍕 Power-up Pizza</span>
-          <span class="splash-badge">🎵 Música Submarina</span>
-        </div>
-        <button class="action" id="enterSeaBtn" type="button">🌊 Entrar no Fundo do Mar</button>
-      </div>
-    </div>
-
-    <!-- Character Select Overlay -->
-    <div class="overlay hidden" id="overlay">
-      <div class="panel">
-        <h1>Escolha seu Herói</h1>
-        <p>Atravesse 6 fases submarinas, suba nos corais, pegue pizzas poderosas e derrote os chefes!</p>
-        <div class="select" aria-label="Escolha um personagem">
-          <button class="pick selected" type="button" data-char="bob" aria-label="Bob Esponja">
-            <img alt="Bob Esponja" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='20' y='8' width='60' height='64' rx='13' fill='%23f7d835' stroke='%23d4a518' stroke-width='3'/%3E%3Ccircle cx='38' cy='36' r='10' fill='white' stroke='%23222' stroke-width='1.5'/%3E%3Ccircle cx='62' cy='36' r='10' fill='white' stroke='%23222' stroke-width='1.5'/%3E%3Ccircle cx='40' cy='37' r='4.5' fill='%231888c4'/%3E%3Ccircle cx='64' cy='37' r='4.5' fill='%231888c4'/%3E%3Ccircle cx='40' cy='37' r='2' fill='%23111'/%3E%3Ccircle cx='64' cy='37' r='2' fill='%23111'/%3E%3Cpath d='M36 54q14 14 28 0' fill='none' stroke='%23783520' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='44' y='56' width='5' height='6' rx='1' fill='white' stroke='%23783520' stroke-width='1'/%3E%3Crect x='51' y='56' width='5' height='6' rx='1' fill='white' stroke='%23783520' stroke-width='1'/%3E%3Crect x='22' y='69' width='56' height='11' fill='white'/%3E%3Cpolygon points='46,71 54,71 50,82' fill='%23e53c2e'/%3E%3Crect x='22' y='80' width='56' height='14' fill='%23855029'/%3E%3C/svg%3E">
-            <span>Bob Esponja</span>
-          </button>
-          <button class="pick" type="button" data-char="pat" aria-label="Patrick">
-            <img alt="Patrick" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20 84 31 36 42 7q6-6 12 2l12 18 14-8q8-4 10 6l4 59z' fill='%23f48da2' stroke='%23cb637a' stroke-width='3'/%3E%3Cpath d='M34 30l12 3M57 33l12-2' stroke='%235a2a35' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='43' r='9.5' fill='white' stroke='%23222' stroke-width='1.5'/%3E%3Ccircle cx='63' cy='44' r='9' fill='white' stroke='%23222' stroke-width='1.5'/%3E%3Ccircle cx='44' cy='44' r='3.5' fill='%23111'/%3E%3Ccircle cx='65' cy='45' r='3.5' fill='%23111'/%3E%3Cpath d='M43 59q11 10 22 0' fill='none' stroke='%23783546' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M25 72h51l4 18H21z' fill='%237bc33c'/%3E%3Ccircle cx='39' cy='81' r='4.5' fill='%23d46eb5'/%3E%3Ccircle cx='62' cy='80' r='4.5' fill='%23d46eb5'/%3E%3C/svg%3E">
-            <span>Patrick</span>
-          </button>
-          <button class="pick" type="button" data-char="squid" aria-label="Lula Molusco">
-            <img alt="Lula Molusco" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='31' rx='31' ry='23' fill='%2378cbb3' stroke='%2343947f' stroke-width='3'/%3E%3Cellipse cx='40' cy='39' rx='8.5' ry='11' fill='%23f4efc3' stroke='%232e5f53' stroke-width='1.5'/%3E%3Cellipse cx='61' cy='39' rx='8.5' ry='11' fill='%23f4efc3' stroke='%232e5f53' stroke-width='1.5'/%3E%3Crect x='31' y='28' width='18' height='8' fill='%2378cbb3'/%3E%3Crect x='52' y='28' width='18' height='8' fill='%2378cbb3'/%3E%3Cline x1='31' y1='36' x2='49' y2='36' stroke='%232e5f53' stroke-width='2'/%3E%3Cline x1='52' y1='36' x2='70' y2='36' stroke='%232e5f53' stroke-width='2'/%3E%3Cellipse cx='41' cy='42' rx='2.5' ry='5' fill='%23b53e46'/%3E%3Cellipse cx='62' cy='42' rx='2.5' ry='5' fill='%23b53e46'/%3E%3Cellipse cx='50' cy='53' rx='5.5' ry='10' fill='%236cb9a2' stroke='%2343947f' stroke-width='2'/%3E%3Cpath d='M39 63h22v23H39z' fill='%23b5823d'/%3E%3C/svg%3E">
-            <span>Lula Molusco</span>
-          </button>
-        </div>
-        <p><b>Controles:</b> <b>A/D</b> ou <b>←/→</b> andar · <b>Espaço/↑/W</b> pular · <b>S/↓</b> agachar · <b>X</b> lançar · <b>P</b> pausar · <b>M</b> música</p>
-        <div class="btn-row">
-          <button class="action" id="startBtn" type="button">Começar aventura</button>
-          <button class="action secondary" id="newGameBtn" type="button" style="display:none">Novo jogo</button>
-        </div>
-        <p class="small" id="saveNote">O progresso é salvo automaticamente neste navegador.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer class="bar">
-    <span id="message">Clique em "Entrar no Fundo do Mar" para começar!</span>
-    <span>Pule sobre inimigos ou aperte <b>X</b> para lançar objetos · <b>S/↓</b> agacha · 🍕 dá invencibilidade!</span>
-  </footer>
-</main>
-
-<div class="rotate" id="rotateNotice">
-  <div>
-    <span class="phone-ico">📱</span>
-    Gire o celular para o modo paisagem
-    <small>Fenda em Perigo se ajusta automaticamente na horizontal</small>
   </div>
-</div>
+  <div id="hint">Dica: mova-se até as <b>bolhas brilhantes</b> para abrir o portão de algas!</div>
+  <div id="bigmsg"></div>
 
-<script>
-(() => {
-'use strict';
+  <div id="touch">
+    <div id="joy" class="stick"><div class="knob"></div></div>
+    <div style="display:flex; gap:8px;">
+      <div id="btnJump" class="btn">Pular</div>
+      <div id="btnInteract" class="btn">Interagir</div>
+      <div id="btnLantern" class="btn">Lanterna</div>
+    </div>
+  </div>
 
-// ===================== DOM & CANVAS SETUP =====================
-const c = document.getElementById('game');
-const ctx = c.getContext('2d');
-const splashOverlay = document.getElementById('splashOverlay');
-const overlay = document.getElementById('overlay');
-const enterSeaBtn = document.getElementById('enterSeaBtn');
-const startBtn = document.getElementById('startBtn');
-const newGameBtn = document.getElementById('newGameBtn');
-const musicBtn = document.getElementById('musicBtn');
-const pauseBtn = document.getElementById('pauseBtn');
-const itemChip = document.getElementById('itemChip');
-const pizzaChip = document.getElementById('pizzaChip');
-const stageEl = document.getElementById('stage');
+  <div id="voice">🔊 Dicas por voz: Ativado</div>
+  <div id="minimap"><canvas id="map" width="120" height="120"></canvas></div>
+  <div id="settings">
+    <label><input type="checkbox" id="highContrast"> Alto contraste</label>
+    <label><input type="checkbox" id="assistJump"> Assistência de pulo</label>
+    <label><input type="checkbox" id="reduceCollect"> Reduzir colecionáveis</label>
+  </div>
 
-const W = 960, H = 540, ground = 462, renderScale = 2, worldLength = 8640;
-c.width = W * renderScale;
-c.height = H * renderScale;
+  <!-- Three.js & helpers from CDN -->
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+    import { OrbitControls } from "https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+    import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
-// Auto-resize & mobile landscape helper
-function fitStage(){
-  const shell = document.getElementById('shell');
-  if(!shell) return;
-  const vw = window.innerWidth;
-  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-  shell.style.width = vw + 'px';
-  shell.style.height = vh + 'px';
-}
-window.addEventListener('resize', fitStage);
-window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
-if(window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
-fitStage();
+    // ---------- Basic setup ----------
+    const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
 
-function tryLandscapeLock(){
-  try{
-    if(screen.orientation && screen.orientation.lock){
-      screen.orientation.lock('landscape').catch(()=>{});
-    }
-  }catch(_){}
-}
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x02111b);
 
-// Build colorful rainbow letters & bubbles on splash screen
-(function initSplashDecor(){
-  const titleText = 'Fenda em Perigo';
-  const colors = ['#ffe14d','#ff7f5c','#67f5ff','#8bff6a','#ff8ce3','#ffc84d','#7ef9c8'];
-  const el = document.getElementById('rainbowTitle');
-  if(el){
-    let idx = 0;
-    for(const ch of titleText){
-      const sp = document.createElement('span');
-      if(ch === ' '){
-        sp.className = 'space';
-        sp.innerHTML = '&nbsp;';
-      }else{
-        sp.className = 'ltr';
-        sp.textContent = ch;
-        sp.style.color = colors[idx % colors.length];
-        sp.style.animationDelay = (idx * 0.09) + 's';
-        idx++;
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2.2, 6);
+
+    // Soft ambient light, will adjust per phase
+    const hemi = new THREE.HemisphereLight(0x66ccff, 0x003355, 0.7);
+    scene.add(hemi);
+
+    const dir = new THREE.DirectionalLight(0xffffff, 0.6);
+    dir.position.set(3, 10, 5);
+    scene.add(dir);
+
+    // Fog for depth feeling
+    scene.fog = new THREE.FogExp2(0x02111b, 0.02);
+
+    // ---------- Player ----------
+    const player = new THREE.Group();
+    scene.add(player);
+
+    // Bob Esponja placeholder: a rounded box & eyes (friendly, no IP textures)
+    const bodyGeo = new THREE.BoxGeometry(0.8, 1.1, 0.4);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffe66d, roughness: 0.6, metalness: 0.0 });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 0.6;
+    body.castShadow = true;
+    player.add(body);
+
+    const eyeGeo = new THREE.SphereGeometry(0.1, 16, 16);
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+    const eyeR = eyeL.clone();
+    eyeL.position.set(-0.15, 0.95, 0.22);
+    eyeR.position.set(+0.15, 0.95, 0.22);
+    const pupilGeo = new THREE.SphereGeometry(0.05, 12, 12);
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x222255 });
+    const pupilL = new THREE.Mesh(pupilGeo, pupilMat);
+    const pupilR = pupilL.clone();
+    pupilL.position.set(-0.15, 0.95, 0.28);
+    pupilR.position.set(+0.15, 0.95, 0.28);
+    player.add(eyeL, eyeR, pupilL, pupilR);
+
+    // Feet (cute)
+    const feet = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.12, 0.35), new THREE.MeshStandardMaterial({ color:0x553311 }));
+    feet.position.set(0, 0.06, 0);
+    player.add(feet);
+
+    // Collider & movement
+    const collider = new THREE.Box3().setFromObject(body);
+    let vel = new THREE.Vector3();
+    let onGround = true;
+    let lastSafeY = 0;
+
+    // ---------- Camera follow (3rd person, over-the-shoulder) ----------
+    const camPivot = new THREE.Object3D();
+    scene.add(camPivot);
+
+    const lantern = new THREE.SpotLight(0xffffff, 0, 20, Math.PI/8, 0.45, 1.0);
+    lantern.castShadow = false;
+    camera.add(lantern);
+    scene.add(camera);
+    lantern.position.set(0,0,0);
+    lantern.target = player;
+
+    let lanternOn = false, lanternTimer = 0, lanternCooldown = 0;
+
+    function updateLantern(dt){
+      const uiLantern = document.getElementById('lantern');
+      if (lanternOn){
+        lantern.intensity = 3.0;
+        lanternTimer += dt;
+        if (lanternTimer >= 15){
+          lanternOn = false; lanternTimer = 0; lanternCooldown = 5;
+        }
+        uiLantern.textContent = "Lanterna: ligada " + (15 - lanternTimer).toFixed(0) + "s";
+      } else {
+        lantern.intensity = 0.0;
+        if (lanternCooldown > 0){
+          lanternCooldown -= dt;
+          uiLantern.textContent = "Lanterna: cooldown " + Math.max(0, lanternCooldown).toFixed(0) + "s";
+        } else {
+          uiLantern.textContent = "Lanterna: pronta";
+        }
       }
-      el.appendChild(sp);
     }
-  }
-  const bubBox = document.getElementById('splashBubbles');
-  if(bubBox){
-    for(let i = 0; i < 24; i++){
-      const b = document.createElement('span');
-      const sz = 10 + (i * 7) % 26;
-      b.style.width = sz + 'px';
-      b.style.height = sz + 'px';
-      b.style.left = ((i * 19) % 96) + '%';
-      b.style.animationDuration = (4.2 + (i % 6) * 1.1) + 's';
-      b.style.animationDelay = ((i * 0.43) % 5) + 's';
-      bubBox.appendChild(b);
+
+    function toggleLantern(){
+      if (currentPhase < 3) return; // only from Phase 3
+      if (lanternCooldown <= 0){
+        lanternOn = !lanternOn;
+      }
     }
-  }
-})();
 
-// ===================== WEB AUDIO UNDERWATER MUSIC & SFX =====================
-const AudioSys = (() => {
-  let ac = null, musicOn = true, timer = null, step = 0;
-  // Cheerful tropical marimba / ocean melody (frequencies in Hz)
-  const melody = [
-    523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
-    523.25, 587.33, 659.25, 783.99, 659.25, 0,      587.33, 0,
-    523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 587.33,
-    659.25, 587.33, 523.25, 392.00, 523.25, 0,      0,      0
-  ];
-  const bass = [
-    130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0,
-    130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0
-  ];
-
-  function ensure(){
-    if(!ac){
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if(!Ctx) return null;
-      ac = new Ctx();
-    }
-    if(ac.state === 'suspended') ac.resume().catch(()=>{});
-    return ac;
-  }
-
-  function tone(freq, dur, type='sine', vol=0.06, slideTo=null){
-    if(!musicOn || !freq) return;
-    const ctxA = ensure();
-    if(!ctxA) return;
-    const now = ctxA.currentTime;
-    const osc = ctxA.createOscillator();
-    const gain = ctxA.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(gain);
-    gain.connect(ctxA.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
-  }
-
-  function tick(){
-    if(!musicOn) return;
-    const m = melody[step % melody.length];
-    const b = bass[step % bass.length];
-    if(m) tone(m, 0.22, 'triangle', 0.045);
-    if(b) tone(b, 0.30, 'sine', 0.05);
-    if(step % 8 === 3) tone(320 + Math.random()*260, 0.09, 'sine', 0.022, 680 + Math.random()*220);
-    step++;
-  }
-
-  function startMusic(){
-    ensure();
-    if(timer) return;
-    timer = setInterval(tick, 220);
-    updateBtn();
-  }
-
-  function toggle(){
-    musicOn = !musicOn;
-    if(musicOn){
-      ensure();
-      if(!timer) timer = setInterval(tick, 220);
-    }
-    updateBtn();
-  }
-
-  function updateBtn(){
-    if(musicBtn) musicBtn.textContent = musicOn ? '🔊 Música' : '🔇 Mudo';
-  }
-
-  function sfx(name){
-    if(!musicOn) return;
-    if(name === 'throw') tone(380, 0.12, 'triangle', 0.08, 760);
-    else if(name === 'jump') tone(260, 0.14, 'sine', 0.07, 560);
-    else if(name === 'hit') tone(190, 0.16, 'sawtooth', 0.06, 95);
-    else if(name === 'zap') tone(740, 0.18, 'sawtooth', 0.065, 220);
-    else if(name === 'pickup') tone(520, 0.12, 'triangle', 0.065, 880);
-    else if(name === 'pizza'){
-      tone(523, 0.11, 'triangle', 0.08, 784);
-      setTimeout(()=>tone(784, 0.18, 'triangle', 0.08, 1046), 90);
-    }
-    else if(name === 'empty') tone(180, 0.1, 'square', 0.04, 140);
-    else if(name === 'bossHit') tone(140, 0.22, 'sawtooth', 0.08, 70);
-  }
-
-  return { startMusic, toggle, sfx, isOn: () => musicOn };
-})();
-
-// ===================== GAME STATE =====================
-const phaseNames = [
-  'Jardins de Coral',
-  'Gruta das Conchas',
-  'Planície das Águas-Vivas',
-  'Vulcão Submarino',
-  'Abismo das Ruínas',
-  'Fossa da Água Viva Gigante'
-];
-const bossNames = [
-  'Lula Gigante',
-  'Tubarão Martelo',
-  'Tartaruga Malvadona',
-  'Ostra Cuspidora de Pérola',
-  'Caveira do Pirata',
-  'Água-viva Gigante'
-];
-const charNames = { bob:'Bob Esponja', pat:'Patrick', squid:'Lula Molusco' };
-const saveKey = 'oceanQuestSaveV1';
-
-const STAND_W = 72;
-const STAND_H = 100;
-const CROUCH_H = Math.round(STAND_H * 0.55); // 45% reduction
-
-let selected = 'bob';
-let state = 'splash'; // 'splash' | 'menu' | 'play' | 'paused' | 'win'
-let player = null;
-let phase = 1;
-let lives = 4;
-let energy = 100;
-let inventory = [];
-let items = [];
-let enemies = [];
-let bullets = [];
-let enemyProjectiles = [];
-let poisonClouds = [];
-let foods = [];
-let reefs = [];
-let particles = [];
-let floatingTexts = [];
-let boss = null;
-let camera = 0;
-let keys = {};
-let last = 0;
-let frame = 0;
-let spawnedSuper = false;
-let throwCooldown = 0;
-let victoryTick = 0;
-
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
-function msg(t){
-  const m = document.getElementById('message');
-  if(m) m.textContent = t;
-}
-
-function addFloat(x, y, text, color = '#ffffff'){
-  floatingTexts.push({ x, y, text, color, life: 52, maxLife: 52 });
-}
-
-function addBurst(x, y, color, count = 8){
-  for(let i = 0; i < count; i++){
-    const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const sp = 1.6 + Math.random() * 3.2;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp - 0.8,
-      r: 3 + Math.random() * 4,
-      color,
-      life: 24 + Math.floor(Math.random() * 14)
+    // ---------- Input ----------
+    const keys = {};
+    window.addEventListener('keydown', (e)=>{
+      keys[e.code] = true;
+      if (e.code === 'KeyF') toggleLantern();
+      if (e.code === 'KeyE') interact();
+      if (e.code === 'Escape') showSettings();
     });
-  }
-}
+    window.addEventListener('keyup', (e)=>{ keys[e.code] = false; });
 
-function hud(){
-  document.getElementById('phaseChip').textContent = `Fase ${phase}/6 · ${phaseNames[phase - 1]}`;
-  document.getElementById('lifeChip').textContent = `❤️ Vidas: ${lives}`;
-  const eChip = document.getElementById('energyChip');
-  eChip.textContent = `⚡ Energia: ${Math.ceil(energy)}%`;
-  eChip.style.background = energy < 30 ? '#ffc7bd' : '#fff';
-
-  if(inventory.length){
-    const preview = inventory.slice(0, 5).map(i => i.icon).join('');
-    const more = inventory.length > 5 ? '+' : '';
-    itemChip.textContent = `🎒 ${preview}${more} (${inventory.length}) [X]`;
-  }else{
-    itemChip.textContent = '🎒 Mochila: vazia';
-  }
-
-  if(player && player.pizzaTimer > 0){
-    pizzaChip.style.display = 'inline-block';
-    pizzaChip.textContent = `🍕 ${(player.pizzaTimer / 60).toFixed(1)}s`;
-  }else{
-    pizzaChip.style.display = 'none';
-  }
-}
-
-function save(){
-  try{
-    localStorage.setItem(saveKey, JSON.stringify({ phase, lives, energy, character: selected }));
-  }catch(_){}
-}
-
-function load(){
-  try{
-    const d = JSON.parse(localStorage.getItem(saveKey) || 'null');
-    if(d && d.phase >= 1 && d.phase <= 6){
-      phase = d.phase;
-      lives = d.lives || 4;
-      selected = d.character || 'bob';
-      document.querySelectorAll('.pick').forEach(b => b.classList.toggle('selected', b.dataset.char === selected));
-      document.getElementById('saveNote').textContent = `Partida salva: Fase ${phase} (${phaseNames[phase-1]}) com ${charNames[selected] || 'Bob Esponja'}.`;
-      newGameBtn.style.display = 'inline-block';
-      startBtn.textContent = `Continuar Fase ${phase}`;
-      return true;
+    // Touch controls
+    const touchPanel = document.getElementById('touch');
+    const btnJump = document.getElementById('btnJump');
+    const btnInteract = document.getElementById('btnInteract');
+    const btnLantern = document.getElementById('btnLantern');
+    const joy = document.getElementById('joy');
+    const knob = document.querySelector('.knob');
+    if (IS_MOBILE){
+      touchPanel.style.display = 'flex';
     }
-  }catch(_){}
-  newGameBtn.style.display = 'none';
-  startBtn.textContent = 'Começar aventura';
-  return false;
-}
 
-// ===================== LEVEL GENERATION & PHYSICS =====================
-function makeItemObj(kind){
-  if(kind === 'star') return { kind:'star', name:'Estrela-do-mar', icon:'⭐' };
-  if(kind === 'shell') return { kind:'shell', name:'Concha', icon:'🐚' };
-  return { kind:'cuke', name:'Pepino-do-mar', icon:'🥒' };
-}
+    let joyActive = false, joyVec = {x:0, y:0};
+    joy.addEventListener('touchstart', (e)=>{ e.preventDefault(); joyActive = true; }, {passive:false});
+    joy.addEventListener('touchend',   (e)=>{ e.preventDefault(); joyActive = false; joyVec={x:0,y:0}; knob.style.left="50%"; knob.style.top="50%";}, {passive:false});
+    joy.addEventListener('touchmove',  (e)=>{
+      e.preventDefault();
+      const rect = joy.getBoundingClientRect();
+      const t = e.touches[0];
+      const dx = (t.clientX - rect.left) - rect.width/2;
+      const dy = (t.clientY - rect.top) - rect.height/2;
+      const mx = Math.max(-1, Math.min(1, dx/(rect.width/2)));
+      const my = Math.max(-1, Math.min(1, dy/(rect.height/2)));
+      joyVec = {x: mx, y: my};
+      knob.style.left = (50 + mx*40) + "%";
+      knob.style.top  = (50 + my*40) + "%";
+    }, {passive:false});
 
-function resetPhase(){
-  camera = 0;
-  energy = 100;
-  // Start every phase with 3 ready-to-throw items so key X works immediately
-  inventory = [makeItemObj('star'), makeItemObj('shell'), makeItemObj('cuke')];
-  bullets = [];
-  enemyProjectiles = [];
-  poisonClouds = [];
-  particles = [];
-  floatingTexts = [];
-  spawnedSuper = false;
-  throwCooldown = 0;
+    btnJump.addEventListener('touchstart', ()=> jump());
+    btnInteract.addEventListener('touchstart', ()=> interact());
+    btnLantern.addEventListener('touchstart', ()=> toggleLantern());
 
-  player = {
-    x: 80,
-    y: ground - STAND_H,
-    vx: 0,
-    vy: 0,
-    w: STAND_W,
-    h: STAND_H,
-    face: 1,
-    grounded: false,
-    crouching: false,
-    invul: 90,
-    anim: 0,
-    electroUntil: 0,
-    pizzaTimer: 0,
-    slowTimer: 0,
-    grabbedBy: null,
-    grabTimer: 0,
-    throwAnim: 0,
-    knockVx: 0
-  };
+    // ---------- World (6 phases stacked vertically downward) ----------
+    const phases = [];
+    const phaseInfo = [
+      { name:"Epipelágica",   color:0x2bbcff, light:1.0, fog:0.010, y: 0,    size: 50, needBubbles: 20 },
+      { name:"Mesopelágica",  color:0x0f6bbd, light:0.7, fog:0.015, y:-25,   size: 50, needBubbles: 0, puzzle:"corais"},
+      { name:"Batipelágica",  color:0x083e7a, light:0.45,fog:0.020, y:-50,   size: 50, lantern:true, puzzle:"cristais"},
+      { name:"Abissal",       color:0x042b4a, light:0.30,fog:0.025, y:-75,   size: 50, puzzle:"medusa"},
+      { name:"Hadal",         color:0x031b31, light:0.22,fog:0.030, y:-100,  size: 50, puzzle:"runas"},
+      { name:"Hidrotermais",  color:0x040f1e, light:0.20,fog:0.032, y:-125,  size: 50, puzzle:"pulsos", final:true }
+    ];
 
-  enemies = [];
-  foods = [];
-  items = [];
-  reefs = [];
+    const bubbleMat = new THREE.MeshStandardMaterial({ color: 0x9ad8ff, emissive: 0x1a9fff, emissiveIntensity: 0.6, transparent:true, opacity:0.85 });
+    const checkpointMat = new THREE.MeshStandardMaterial({ color: 0xffff9a, emissive:0xfff07a, emissiveIntensity:0.8 });
 
-  // 1) Climbable Coral Reef Platforms distributed across the level
-  const reefCount = 12 + phase;
-  const reefZoneStart = 420;
-  const reefZoneEnd = worldLength - 1150;
-  const reefStep = (reefZoneEnd - reefZoneStart) / reefCount;
-  const coralPalettes = [
-    ['#ff6f91','#ff9671','#ffc75f'],
-    ['#8d99ae','#6c7a96','#a8dadc'],
-    ['#d980fa','#b967ff','#ff9ff3'],
-    ['#ff793f','#cd6133','#ffb142'],
-    ['#54a0ff','#5f27cd','#48dbfb'],
-    ['#00d2d3','#54a0ff','#a29bfe']
-  ][phase - 1];
-
-  for(let i = 0; i < reefCount; i++){
-    const rw = 115 + (i % 3) * 32;
-    const rx = reefZoneStart + i * reefStep + (i % 2 ? 35 : -20);
-    const ry = ground - (88 + (i % 3) * 44);
-    reefs.push({
-      x: rx,
-      y: ry,
-      w: rw,
-      h: 22,
-      color: coralPalettes[i % coralPalettes.length],
-      style: i % 3
-    });
-  }
-
-  // 2) Pizza Power-ups placed on coral reefs (2 per phase)
-  const pizzaIndices = [Math.floor(reefCount * 0.32), Math.floor(reefCount * 0.72)];
-  for(const rIdx of pizzaIndices){
-    const rf = reefs[rIdx];
-    if(rf){
-      foods.push({
-        x: rf.x + rf.w / 2 - 18,
-        y: rf.y - 36,
-        w: 36,
-        h: 34,
-        kind: 'pizza',
-        alive: true
-      });
+    function makePlane(size, color){
+      const g = new THREE.PlaneGeometry(size, size, 20, 20);
+      const m = new THREE.MeshStandardMaterial({ color, roughness: 1.0, metalness: 0.0, side:THREE.DoubleSide });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.rotation.x = -Math.PI/2;
+      mesh.receiveShadow = true;
+      return mesh;
     }
-  }
 
-  // 3) Regular Burgers distributed across the phase
-  for(let i = 0; i < 5; i++){
-    const bx = 760 + i * 1450 + Math.random() * 280;
-    foods.push({
-      x: bx,
-      y: ground - 30,
-      w: 30,
-      h: 26,
-      kind: 'burger',
-      alive: true
-    });
-  }
-
-  // 4) Collectible throwable items (+20% per phase -> 1.2x multiplier)
-  const itemCount = Math.round(9 * Math.pow(1.2, phase - 1));
-  const itemSpan = (worldLength - 1250) / itemCount;
-  const itemKinds = ['star', 'shell', 'cuke'];
-  for(let i = 0; i < itemCount; i++){
-    const ix = 320 + i * itemSpan + Math.random() * (itemSpan * 0.45);
-    // Place some near coral heights and some lower
-    const onHigh = i % 3 === 1;
-    const iy = onHigh ? ground - 165 - Math.random() * 55 : ground - 68 - Math.random() * 55;
-    items.push({
-      x: ix,
-      y: iy,
-      r: 16,
-      kind: itemKinds[i % 3],
-      taken: false,
-      bob: Math.random() * 6.28
-    });
-  }
-
-  // 5) Evenly distributed bands of adversaries (all enemy types present in every phase)
-  const regularBands = 11 + phase; // more bands in later phases
-  const bandStart = 520;
-  const bandEnd = worldLength - 1080;
-  const bandWidth = (bandEnd - bandStart) / regularBands;
-  // Guarantee every type appears evenly in all 6 phases
-  const cycleTypes = ['crab', 'oyster', 'puffer', 'jelly', 'crab', 'puffer', 'oyster', 'jelly'];
-
-  for(let i = 0; i < regularBands; i++){
-    const kind = cycleTypes[(i + phase) % cycleTypes.length];
-    const ex = bandStart + i * bandWidth + bandWidth * (0.2 + Math.random() * 0.55);
-
-    if(kind === 'crab'){
-      enemies.push({
-        x: ex, y: ground - 62, w: 74, h: 62,
-        hp: 1, maxHp: 1, kind: 'crab', alive: true,
-        dir: i % 2 === 0 ? -1 : 1,
-        base: ex, range: 85 + Math.random() * 55,
-        swimmer: false, baseY: ground - 62,
-        bob: Math.random() * 6.28,
-        grabCooldown: 0, angryTimer: 0
-      });
-    }else if(kind === 'oyster'){
-      enemies.push({
-        x: ex, y: ground - 62, w: 74, h: 62,
-        hp: 1, maxHp: 1, kind: 'oyster', alive: true,
-        dir: -1, base: ex, range: 0,
-        swimmer: false, baseY: ground - 62,
-        bob: Math.random() * 6.28,
-        cycleOffset: Math.floor(Math.random() * 160),
-        openAmount: 0, isOpen: false, spitCooldown: 40 + (i * 19) % 60
-      });
-    }else if(kind === 'puffer'){
-      const py = ground - (125 + (i % 3) * 58);
-      enemies.push({
-        x: ex, y: py, w: 74, h: 68,
-        hp: 1, maxHp: 1, kind: 'puffer', alive: true,
-        dir: i % 2 === 0 ? -1 : 1,
-        base: ex, range: 95 + Math.random() * 50,
-        swimmer: true, baseY: py,
-        bob: Math.random() * 6.28,
-        cycleOffset: Math.floor(Math.random() * 200),
-        inflated: false, inflateAmt: 0, poisonCooldown: 55
-      });
-    }else{
-      const jy = ground - (155 + (i % 3) * 55);
-      enemies.push({
-        x: ex, y: jy, w: 70, h: 66,
-        hp: 1, maxHp: 1, kind: 'jelly', alive: true,
-        dir: i % 2 === 0 ? -1 : 1,
-        base: ex, range: 75 + Math.random() * 50,
-        swimmer: true, baseY: jy,
-        bob: Math.random() * 6.28
-      });
-    }
-  }
-
-  // 6) Electric Fish distributed evenly across each phase
-  const electricCount = Math.max(2, Math.min(5, 1 + Math.ceil(phase * 0.7)));
-  const elecSpan = (bandEnd - 850) / electricCount;
-  const elecHp = 2 + Math.floor((phase - 1) / 2);
-  for(let i = 0; i < electricCount; i++){
-    const ex = 880 + i * elecSpan + elecSpan * 0.3;
-    const ey = ground - (170 + (i % 3) * 55);
-    enemies.push({
-      x: ex, y: ey, w: 92, h: 66,
-      hp: elecHp, maxHp: elecHp, kind: 'electric', alive: true,
-      dir: -1, base: ex, range: 170 + Math.random() * 110,
-      swimmer: true, baseY: ey, bob: Math.random() * 6.28,
-      phaseX: Math.random() * 6.28, phaseY: Math.random() * 6.28,
-      zapCooldown: 0
-    });
-  }
-
-  // 7) Boss setup with anti-infinite bounce tracking
-  const bossHp = phase === 6 ? 24 : Math.ceil(5 * Math.pow(1.25, phase - 1));
-  boss = {
-    x: worldLength - 560,
-    y: ground - (phase === 6 ? 190 : 156),
-    w: phase === 6 ? 210 : 172,
-    h: phase === 6 ? 190 : 156,
-    hp: bossHp,
-    max: bossHp,
-    alive: true,
-    dir: -1,
-    kind: bossNames[phase - 1],
-    attack: 0,
-    superCount: 0,
-    projectiles: [],
-    baseX: worldLength - 560,
-    bounceStreak: 0,
-    bounceResetTimer: 0,
-    fleeTimer: 0,
-    fleeDir: 1,
-    hurtFlash: 0
-  };
-
-  hud();
-  save();
-}
-
-function showMenu(){
-  state = 'menu';
-  splashOverlay.classList.add('hidden');
-  overlay.classList.remove('hidden');
-  AudioSys.startMusic();
-  tryLandscapeLock();
-  load();
-}
-
-function start(forceNew = false){
-  if(forceNew){
-    phase = 1;
-    lives = 4;
-    try{ localStorage.removeItem(saveKey); }catch(_){}
-  }else if(!player && phase === 1 && lives === 4){
-    try{
-      const saved = JSON.parse(localStorage.getItem(saveKey) || 'null');
-      if(!saved){ phase = 1; lives = 4; }
-    }catch(_){ phase = 1; lives = 4; }
-  }
-  AudioSys.startMusic();
-  tryLandscapeLock();
-  resetPhase();
-  state = 'play';
-  splashOverlay.classList.add('hidden');
-  overlay.classList.add('hidden');
-  if(document.activeElement && typeof document.activeElement.blur === 'function'){
-    document.activeElement.blur();
-  }
-  c.focus({ preventScroll: true });
-  msg(`${charNames[selected]} partiu para ${phaseNames[phase - 1]}! Aperte X para lançar itens.`);
-  last = performance.now();
-}
-
-enterSeaBtn.addEventListener('click', showMenu);
-document.querySelectorAll('.pick').forEach(b => {
-  b.addEventListener('click', () => {
-    selected = b.dataset.char;
-    document.querySelectorAll('.pick').forEach(x => x.classList.toggle('selected', x === b));
-  });
-});
-startBtn.addEventListener('click', () => start(false));
-newGameBtn.addEventListener('click', () => start(true));
-musicBtn.addEventListener('click', () => {
-  AudioSys.toggle();
-  musicBtn.blur();
-  if(state === 'play') c.focus({ preventScroll: true });
-});
-pauseBtn.addEventListener('click', () => {
-  togglePause();
-  pauseBtn.blur();
-  if(state === 'play') c.focus({ preventScroll: true });
-});
-
-function togglePause(){
-  if(state === 'play'){
-    state = 'paused';
-    pauseBtn.textContent = '▶';
-    msg('Jogo pausado. Aperte P para continuar.');
-  }else if(state === 'paused'){
-    state = 'play';
-    pauseBtn.textContent = '⏸';
-    msg('De volta à aventura!');
-    c.focus({ preventScroll: true });
-  }
-}
-
-function loseLife(amount = 5, customMsg = null){
-  if(!player) return;
-  if(player.pizzaTimer > 0) return; // invincible with Pizza!
-  if(player.invul > 0) return;
-
-  energy = Math.max(0, energy - amount);
-  player.invul = 65;
-  AudioSys.sfx('hit');
-  addFloat(player.x + player.w / 2, player.y - 10, `-${amount}%`, '#ff7b6b');
-
-  if(energy <= 0){
-    lives--;
-    if(lives <= 0){
-      lives = 4;
-      msg('As 4 vidas acabaram! A fase recomeça com 4 vidas.');
-    }else{
-      msg('Energia zerada! A fase recomeça.');
-    }
-    resetPhase();
-    save();
-  }else{
-    msg(customMsg || `Ai! -${amount}% de energia. Procure um hambúrguer ou pizza!`);
-  }
-  hud();
-}
-
-function killEnemy(e){
-  if(e.kind === 'electric'){
-    e.hp--;
-    addBurst(e.x + e.w / 2, e.y + e.h / 2, '#7df9ff', 10);
-    if(e.hp > 0){
-      AudioSys.sfx('hit');
-      addFloat(e.x + e.w / 2, e.y - 8, `${e.hp}/${e.maxHp} HP`, '#a8ffff');
-      msg(`Peixe elétrico atingido! Restam ${e.hp} acerto(s).`);
-      return;
-    }
-  }
-  if(player && player.grabbedBy === e){
-    player.grabbedBy = null;
-    player.grabTimer = 0;
-  }
-  e.alive = false;
-  AudioSys.sfx('pickup');
-  addBurst(e.x + e.w / 2, e.y + e.h / 2, '#ffe37a', 12);
-  const names = {
-    electric: 'Peixe elétrico',
-    crab: 'Caranguejo nervoso',
-    oyster: 'Ostra mordedora',
-    puffer: 'Baiacu venenoso',
-    jelly: 'Água-viva'
-  };
-  msg(`${names[e.kind] || 'Inimigo'} derrotado!`);
-}
-
-function hurtBoss(amount = 1){
-  if(!boss || !boss.alive) return;
-  const damageScale = [0.85, 0.72, 0.62, 0.55, 0.48, 0.45][phase - 1] || 0.45;
-  const dmg = Math.max(0.45, amount * damageScale);
-  boss.hp = Math.max(0, boss.hp - dmg);
-  boss.hurtFlash = 14;
-  AudioSys.sfx('bossHit');
-  addBurst(boss.x + boss.w / 2, boss.y + boss.h * 0.4, '#ff9c6e', 14);
-  addFloat(boss.x + boss.w / 2, boss.y - 10, `-${dmg.toFixed(1)}`, '#ffe875');
-
-  if(boss.hp <= 0){
-    boss.alive = false;
-    boss.projectiles = [];
-    addBurst(boss.x + boss.w / 2, boss.y + boss.h / 2, '#fff08a', 26);
-    msg('Chefe derrotado! Fase concluída!');
-    setTimeout(() => {
-      if(phase < 6){
-        phase++;
-        resetPhase();
-        msg(`Fase ${phase}: ${phaseNames[phase - 1]}!`);
-        save();
-      }else{
-        state = 'win';
-        victoryTick = 0;
-        overlay.classList.add('hidden');
-        try{ localStorage.removeItem(saveKey); }catch(_){}
-        msg('Vitória! Festa de hambúrgueres no Siri Cascudo!');
-      }
-    }, 900);
-  }else{
-    msg(`${boss.kind} sentiu o golpe! Energia dele: ${Math.ceil(boss.hp)}/${boss.max}`);
-  }
-}
-
-function attack(){
-  if(state !== 'play' || !player) return;
-  if(throwCooldown > 0) return;
-
-  if(!inventory.length){
-    AudioSys.sfx('empty');
-    itemChip.classList.remove('flash-empty');
-    void itemChip.offsetWidth;
-    itemChip.classList.add('flash-empty');
-    setTimeout(() => itemChip.classList.remove('flash-empty'), 380);
-    addFloat(player.x + player.w / 2, player.y - 12, 'Mochila vazia!', '#ffd3a8');
-    msg('Mochila vazia! Colete ⭐, 🐚, 🥒 ou uma 🍕 para recarregar.');
-    return;
-  }
-
-  const item = inventory.shift();
-  throwCooldown = 12;
-  player.throwAnim = 14;
-  const dir = player.face || 1;
-  const bx = player.x + (dir > 0 ? player.w - 6 : -14);
-  const by = player.y + player.h * 0.42;
-
-  bullets.push({
-    x: bx,
-    y: by,
-    vx: dir * 10.5,
-    vy: -0.6,
-    kind: item.kind,
-    icon: item.icon,
-    alive: true,
-    w: 28,
-    h: 28,
-    spin: 0,
-    life: 95
-  });
-  AudioSys.sfx('throw');
-  addBurst(bx + 10, by + 10, '#fff7b0', 5);
-  hud();
-  msg(`Lançou ${item.name}! Restam ${inventory.length} item(ns) na mochila.`);
-}
-
-function jump(){
-  if(state !== 'play' || !player) return;
-  // Escape from nervous crab's pincer by jumping!
-  if(player.grabbedBy){
-    const crab = player.grabbedBy;
-    crab.grabCooldown = 95;
-    player.grabbedBy = null;
-    player.grabTimer = 0;
-    player.vy = -14.2;
-    player.grounded = false;
-    AudioSys.sfx('jump');
-    addFloat(player.x + player.w / 2, player.y - 12, 'ESCAPOU!', '#9bffb8');
-    msg('Você escapou da puã do caranguejo nervoso!');
-    return;
-  }
-  if(player.grounded){
-    player.vy = player.crouching ? -12.6 : -15.6;
-    player.grounded = false;
-    AudioSys.sfx('jump');
-  }
-}
-
-function setCrouch(wantCrouch){
-  if(!player) return;
-  if(wantCrouch && !player.crouching){
-    const diff = STAND_H - CROUCH_H;
-    player.y += diff;
-    player.h = CROUCH_H;
-    player.crouching = true;
-  }else if(!wantCrouch && player.crouching){
-    const diff = STAND_H - CROUCH_H;
-    player.y -= diff;
-    player.h = STAND_H;
-    player.crouching = false;
-  }
-}
-
-function input(){
-  if(throwCooldown > 0) throwCooldown--;
-  if(player.throwAnim > 0) player.throwAnim--;
-
-  const left = keys.ArrowLeft || keys.KeyA || keys.a || keys.A;
-  const right = keys.ArrowRight || keys.KeyD || keys.d || keys.D;
-  const down = keys.ArrowDown || keys.KeyS || keys.s || keys.S;
-
-  setCrouch(Boolean(down) && player.grounded && !player.grabbedBy);
-
-  if(player.grabbedBy){
-    // Held by nervous crab — wiggle slightly, must jump to escape
-    const cEnemy = player.grabbedBy;
-    if(!cEnemy.alive){
-      player.grabbedBy = null;
-    }else{
-      player.x = cEnemy.x + (cEnemy.dir > 0 ? 12 : -12);
-      player.y = Math.min(player.y, ground - player.h);
-      player.vx = 0;
-      player.vy = 0;
-      player.grabTimer++;
-      if(player.grabTimer % 48 === 24){
-        loseLife(5, 'O caranguejo nervoso está te prendendo com a puã! Aperte PULAR para escapar!');
-      }
-      if(player.grabTimer > 170){
-        cEnemy.grabCooldown = 80;
-        player.grabbedBy = null;
-        player.grabTimer = 0;
-      }
-      camera = clamp(player.x - 260, 0, worldLength - W);
-      return;
-    }
-  }
-
-  player.vx = (right ? 1 : 0) - (left ? 1 : 0);
-  if(player.vx) player.face = Math.sign(player.vx);
-
-  let speed = 4.2;
-  if(player.crouching) speed = 2.2;
-  if(player.slowTimer > 0) speed *= 0.52;
-  if(player.pizzaTimer > 0) speed *= 1.18;
-
-  player.x = clamp(player.x + player.vx * speed + player.knockVx, 0, worldLength - player.w);
-  player.knockVx *= 0.84;
-  if(Math.abs(player.knockVx) < 0.15) player.knockVx = 0;
-
-  const prevBottom = player.y + player.h;
-  player.vy += 0.58;
-  player.y += player.vy;
-  player.grounded = false;
-
-  // Climbable coral reef platform collisions (land from above)
-  if(player.vy >= 0){
-    for(const rf of reefs){
-      const withinX = (player.x + player.w - 14) > rf.x && (player.x + 14) < (rf.x + rf.w);
-      if(withinX && prevBottom <= rf.y + 10 && (player.y + player.h) >= rf.y){
-        player.y = rf.y - player.h;
-        player.vy = 0;
-        player.grounded = true;
-        break;
+    function addBubbles(group, count, y){
+      for (let i=0; i<count; i++){
+        const s = 0.15 + Math.random()*0.15;
+        const bubble = new THREE.Mesh(new THREE.SphereGeometry(s, 16, 16), bubbleMat.clone());
+        bubble.position.set((Math.random()-0.5)*20, (y+1)+Math.random()*2, (Math.random()-0.5)*20);
+        bubble.userData.type = "bubble";
+        group.add(bubble);
       }
     }
-  }
 
-  if(player.y + player.h >= ground){
-    player.y = ground - player.h;
-    player.vy = 0;
-    player.grounded = true;
-  }
-
-  if(player.invul > 0) player.invul--;
-  if(player.pizzaTimer > 0) player.pizzaTimer--;
-  if(player.slowTimer > 0) player.slowTimer--;
-  player.anim += Math.abs(player.vx) > 0 ? 0.22 : 0.08;
-  camera = clamp(player.x - 260, 0, worldLength - W);
-}
-
-function update(){
-  if(state !== 'play') return;
-  frame++;
-  input();
-
-  // Phase-specific environmental hazards
-  if(phase === 1){
-    const flow = Math.sin(frame / 45 + player.x / 170) * 0.22;
-    if(!player.grabbedBy) player.x = clamp(player.x + flow, 0, worldLength - player.w);
-  }
-  if(phase === 3){
-    if(!player.zapCooldown) player.zapCooldown = 0;
-    player.zapCooldown--;
-    for(let i = 0; i < 5; i++){
-      const zx = ((i * 217 + frame * 2.3 - camera * 0.4) % (W + 100) + W + 100) % (W + 100) - 50;
-      const zy = 105 + (i % 3) * 86 + Math.sin(frame / 16 + i) * 24;
-      if(player.zapCooldown <= 0 && Math.abs(player.x - camera + player.w / 2 - zx) < 30 && Math.abs(player.y + player.h / 2 - zy) < 32){
-        player.electroUntil = frame + 36;
-        loseLife(5, 'Raio da planície das águas-vivas! -5% de energia.');
-        player.zapCooldown = 65;
-        break;
-      }
-    }
-  }
-  if(phase === 4){
-    if(!player.geyserCooldown) player.geyserCooldown = 0;
-    player.geyserCooldown--;
-    for(let i = 0; i < 7; i++){
-      const gx = ((i * 165 - camera * 0.55) % (W + 100) + W + 100) % (W + 100) - 30;
-      const cycle = (frame + i * 31) % 180;
-      if(cycle > 105 && cycle < 150 && player.geyserCooldown <= 0 && Math.abs(player.x - camera + player.w / 2 - gx) < 38 && player.y + player.h > ground - 95){
-        loseLife(5, 'Gêiser vulcânico! -5% de energia.');
-        player.geyserCooldown = 70;
-        break;
-      }
-    }
-  }
-
-  // Update enemies
-  const speedMult = Math.pow(1.07, phase - 1);
-  for(const e of enemies){
-    if(!e.alive) continue;
-    if(e.grabCooldown > 0) e.grabCooldown--;
-    if(e.angryTimer > 0) e.angryTimer--;
-
-    if(e.kind === 'electric'){
-      const prevX = e.x;
-      e.x = e.base + Math.sin(frame / 48 + e.phaseX) * e.range;
-      e.y = e.baseY + Math.sin(frame / 31 + e.phaseY) * 78;
-      if(Math.abs(e.x - prevX) > 0.05) e.dir = e.x > prevX ? 1 : -1;
-      if(e.zapCooldown > 0) e.zapCooldown--;
-    }else if(e.kind === 'oyster'){
-      // Opens and closes periodically; spits pearl when open and player is near
-      const cyc = (frame + e.cycleOffset) % 150;
-      e.isOpen = cyc < 72;
-      const targetOpen = e.isOpen ? 1 : 0;
-      e.openAmount += (targetOpen - e.openAmount) * 0.18;
-      if(e.spitCooldown > 0) e.spitCooldown--;
-      const dist = player.x - e.x;
-      if(e.isOpen && e.spitCooldown <= 0 && Math.abs(dist) < 460){
-        const dirToPlayer = dist < 0 ? -1 : 1;
-        e.dir = dirToPlayer;
-        enemyProjectiles.push({
-          x: e.x + e.w / 2 + dirToPlayer * 18,
-          y: e.y + 24,
-          vx: dirToPlayer * (4.4 + phase * 0.25),
-          vy: -0.6,
-          w: 18, h: 18, kind: 'pearl', life: 130
-        });
-        e.spitCooldown = 95;
-      }
-    }else if(e.kind === 'puffer'){
-      e.x += e.dir * 1.15 * speedMult;
-      e.y = e.baseY + Math.sin(frame / 26 + e.bob) * 30;
-      if(Math.abs(e.x - e.base) > e.range) e.dir *= -1;
-      // Periodic puff & poison spit from mouth
-      const cyc = (frame + e.cycleOffset) % 190;
-      e.inflated = cyc > 95;
-      e.inflateAmt += ((e.inflated ? 1 : 0) - e.inflateAmt) * 0.15;
-      if(e.poisonCooldown > 0) e.poisonCooldown--;
-      if(e.spitAnim > 0) e.spitAnim--;
-      if(e.inflated && e.poisonCooldown <= 0 && Math.abs(player.x - e.x) < 460){
-        const spitDir = player.x < e.x ? -1 : 1;
-        e.dir = spitDir;
-        e.spitAnim = 28;
-        poisonClouds.push({
-          x: e.x + e.w / 2 + spitDir * 36,
-          y: e.y + e.h / 2 + 4,
-          vx: spitDir * 2.1,
-          vy: -0.25,
-          r: 18,
-          maxR: 60,
-          life: 135,
-          maxLife: 135
-        });
-        e.poisonCooldown = 115;
-      }
-    }else if(e.kind === 'crab'){
-      const crabSpeed = (player.grabbedBy === e) ? 0 : 1.55 * speedMult;
-      e.x += e.dir * crabSpeed;
-      if(Math.abs(e.x - e.base) > e.range) e.dir *= -1;
-    }else{
-      // Jellyfish
-      e.x += e.dir * 1.15 * speedMult;
-      e.y = e.baseY + Math.sin(frame / 24 + e.bob) * 34;
-      if(Math.abs(e.x - e.base) > e.range) e.dir *= -1;
+    function addCheckpoint(group, pos){
+      const geo = new THREE.CylinderGeometry(0.2, 0.2, 1.2, 12);
+      const buoy = new THREE.Mesh(geo, checkpointMat);
+      buoy.position.copy(pos);
+      buoy.userData.type = "checkpoint";
+      group.add(buoy);
     }
 
-    // Player vs Enemy collision
-    if(hit(player, e)){
-      const stomping = player.vy > 1.8 && (player.y + player.h) < (e.y + e.h * 0.48);
-
-      if(player.pizzaTimer > 0){
-        // Invincible Pizza power defeats enemies on touch!
-        killEnemy(e);
-        continue;
+    // Simple coral puzzle (Phase 2): guide 3 light-fish to color targets
+    function buildCoralPuzzle(group, centerY){
+      const targets = [];
+      const colors = [0xff4444, 0x44ff44, 0x4488ff];
+      for (let i=0;i<3;i++){
+        const t = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.15, 12, 24), new THREE.MeshStandardMaterial({ color: colors[i], emissive: colors[i], emissiveIntensity: 0.25 }));
+        t.position.set(-6 + i*6, centerY+0.8, -8);
+        t.rotation.x = Math.PI/2;
+        t.userData.match = i;
+        group.add(t);
+        targets.push(t);
       }
+      // fish-lights
+      const fishes = [];
+      for (let i=0;i<3;i++){
+        const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 0), new THREE.MeshStandardMaterial({ color: 0xffffaa, emissive: 0xffffaa, emissiveIntensity: 0.5 }));
+        f.position.set(-10 + i*10, centerY+0.8, 5 + Math.random()*6);
+        f.userData.type = "fishlight";
+        f.userData.match = i;
+        group.add(f);
+        fishes.push(f);
+      }
+      group.userData.coralPuzzle = { fishes, targets, done: false };
+    }
 
-      if(e.kind === 'electric'){
-        if(stomping && e.zapCooldown > 0){
-          killEnemy(e);
-          player.vy = -10.5;
-        }else if(!e.zapCooldown || e.zapCooldown <= 0){
-          AudioSys.sfx('zap');
-          player.electroUntil = frame + 42;
-          loseLife(5, 'ZAP! O peixe elétrico deu um choque: -5% de energia!');
-          e.zapCooldown = 58;
-        }else if(stomping){
-          killEnemy(e);
-          player.vy = -10.5;
-        }
-      }else if(e.kind === 'puffer'){
-        if(e.inflated){
-          loseLife(5, 'Ai! O baiacu inchou com espinhos! Espere ele desinchar ou lance um item com X.');
-          player.vy = -7;
-          player.knockVx = (player.x < e.x ? -5 : 5);
-        }else if(stomping){
-          killEnemy(e);
-          player.vy = -10;
-        }else{
-          loseLife(5, 'O baiacu te acertou! -5% de energia.');
-        }
-      }else if(e.kind === 'oyster'){
-        if(stomping){
-          killEnemy(e);
-          player.vy = -10;
-        }else if(e.isOpen){
-          loseLife(5, 'NHAC! A ostra mordeu você enquanto estava aberta! -5% de energia.');
-          player.knockVx = (player.x < e.x ? -5.5 : 5.5);
-        }
-      }else if(e.kind === 'crab'){
-        if(stomping){
-          killEnemy(e);
-          player.vy = -10;
-        }else if(e.grabCooldown <= 0 && !player.grabbedBy){
-          player.grabbedBy = e;
-          player.grabTimer = 0;
-          e.angryTimer = 60;
-          msg('CLAC! O caranguejo nervoso prendeu você com a puã! Aperte PULAR para escapar!');
-          addFloat(e.x + e.w / 2, e.y - 12, 'PRESO! PULE!', '#ffcf6b');
-        }
-      }else{
-        if(stomping){
-          killEnemy(e);
-          player.vy = -10;
-        }else{
-          loseLife(5);
+    // Crystal reflection (Phase 3): align two crystals to hit a receiver
+    function buildCrystalPuzzle(group, centerY){
+      const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), new THREE.MeshStandardMaterial({ color:0x66ffcc, emissive:0x66ffcc, emissiveIntensity:0.2 }));
+      receiver.position.set(0, centerY+1.2, -8);
+      receiver.userData.type = "receiver";
+      group.add(receiver);
+
+      const crystalGeo = new THREE.ConeGeometry(0.5, 1.0, 4);
+      const crystalMat = new THREE.MeshStandardMaterial({ color:0xaaffff, metalness:0.1, roughness:0.2, emissive:0x227777, emissiveIntensity:0.25 });
+      const c1 = new THREE.Mesh(crystalGeo, crystalMat);
+      const c2 = c1.clone();
+      c1.position.set(-3, centerY+1, -2);
+      c2.position.set(+3, centerY+1, -2);
+      c1.userData.rot = 0; c2.userData.rot = 0;
+      c1.userData.type = "crystal"; c2.userData.type = "crystal";
+      group.add(c1,c2);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(2.5,1.6,0.2), new THREE.MeshStandardMaterial({ color:0x0ff0ff }));
+      door.position.set(0, centerY+0.8, -12);
+      door.userData.type = "door";
+      group.add(door);
+
+      group.userData.crystalPuzzle = { receiver, crystals:[c1,c2], door, solved:false };
+    }
+
+    // Medusa rhythm (Phase 4): follow guide through three waypoints
+    function buildMedusaPuzzle(group, centerY){
+      const waypoints = [];
+      for (let i=0;i<3;i++){
+        const w = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.1, 8, 16), new THREE.MeshStandardMaterial({ color:0xbb88ff, emissive:0x8855ff, emissiveIntensity:0.3 }));
+        w.position.set(-4 + i*4, centerY+1.2, -3 - i*3);
+        w.rotation.x = Math.PI/2;
+        group.add(w);
+        waypoints.push(w);
+      }
+      const medusa = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), new THREE.MeshStandardMaterial({ color:0xffe0ff, emissive:0xffc0ff, emissiveIntensity:0.4 }));
+      medusa.position.set(-6, centerY+1.2, 4);
+      group.add(medusa);
+      group.userData.medusaPuzzle = { medusa, waypoints, idx:0, solved:false, timer:0 };
+    }
+
+    // Runes (Phase 5): push/pull stones into sockets
+    function buildRunesPuzzle(group, centerY){
+      const shapes = ["circle","triangle","square"];
+      const sockets = [];
+      for (let i=0;i<3;i++){
+        const s = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.2,0.8), new THREE.MeshStandardMaterial({ color:0x224466 }));
+        s.position.set(-4 + i*4, centerY+0.1, -6);
+        group.add(s);
+        sockets.push(s);
+      }
+      const stones = [];
+      for (let i=0;i<3;i++){
+        const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5), new THREE.MeshStandardMaterial({ color:0x88bbff }));
+        st.position.set(-6 + i*6, centerY+0.6, 3);
+        st.userData.type = "stone";
+        group.add(st);
+        stones.push(st);
+      }
+      group.userData.runesPuzzle = { sockets, stones, solved:false };
+    }
+
+    // Pulses (Phase 6): A-B-A timing gate
+    function buildPulsePuzzle(group, centerY){
+      const gate = new THREE.Mesh(new THREE.BoxGeometry(3,2,0.4), new THREE.MeshStandardMaterial({ color:0x66ff88 }));
+      gate.position.set(0, centerY+1, -10);
+      group.add(gate);
+      group.userData.pulsePuzzle = { gate, state:0, timer:0, solved:false };
+    }
+
+    // Build phases
+    for (let i=0;i<6;i++){
+      const p = phaseInfo[i];
+      const g = new THREE.Group();
+      g.position.y = p.y;
+      // ground
+      const ground = makePlane(p.size, p.color);
+      g.add(ground);
+      // decor simple: pillars
+      for (let j=0;j<24;j++){
+        const h = 0.6 + Math.random()*2.2;
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.25,h,8), new THREE.MeshStandardMaterial({ color: p.color, roughness:1.0, metalness:0.0 }));
+        cyl.position.set((Math.random()-0.5)*p.size*0.8, h/2, (Math.random()-0.5)*p.size*0.8);
+        g.add(cyl);
+      }
+      // bubbles collectibles
+      const targetBubbles = (i===0) ? p.needBubbles : 10;
+      addBubbles(g, targetBubbles, p.y);
+
+      // checkpoint & down elevator (portal algae)
+      const cp = new THREE.Vector3(0, p.y+0.6, 0);
+      addCheckpoint(g, cp);
+
+      // descent portal
+      const portal = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.2, 32), new THREE.MeshStandardMaterial({ color:0x99ffcc, emissive:0x66ffcc, emissiveIntensity:0.45, side:THREE.DoubleSide }));
+      portal.position.set(0, p.y+1.2, -12);
+      portal.rotation.x = Math.PI/2;
+      portal.userData.type = "portal";
+      portal.userData.phaseIndex = i;
+      g.add(portal);
+
+      // puzzles per phase
+      if (i===1) buildCoralPuzzle(g, p.y);
+      if (i===2) buildCrystalPuzzle(g, p.y);
+      if (i===3) buildMedusaPuzzle(g, p.y);
+      if (i===4) buildRunesPuzzle(g, p.y);
+      if (i===5) buildPulsePuzzle(g, p.y);
+
+      scene.add(g);
+      phases.push(g);
+    }
+
+    // NPCs (simple markers)
+    const npcKrabs = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), new THREE.MeshStandardMaterial({ color:0xff5555, emissive:0xaa2222, emissiveIntensity:0.4 }));
+    npcKrabs.position.set(2, phaseInfo[2].y + 0.8, -5);
+    npcKrabs.userData.type = "npc_krabs";
+    scene.add(npcKrabs);
+
+    const npcSquid = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.9, 8), new THREE.MeshStandardMaterial({ color:0x99bbff, emissive:0x5577aa, emissiveIntensity:0.3 }));
+    npcSquid.position.set(-2, phaseInfo[4].y + 0.8, -5);
+    npcSquid.userData.type = "npc_squid";
+    scene.add(npcSquid);
+
+    // ---------- UI helpers ----------
+    const elPhase = document.getElementById('phase');
+    const elBubbles = document.getElementById('bubbles');
+    const elHint = document.getElementById('hint');
+    const elBig = document.getElementById('bigmsg');
+    let bubblesCount = 0;
+    let currentPhase = 1;
+    let idleTime = 0;
+    let haveKrabs = false, haveSquid = false;
+
+    function say(msg){
+      elBig.textContent = msg;
+      elBig.style.display = 'block';
+      setTimeout(()=> elBig.style.display='none', 1600);
+      // optional speech
+      try {
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = 'pt-BR';
+        speechSynthesis.speak(u);
+      } catch(e){}
+    }
+
+    function setPhase(idx){
+      currentPhase = idx;
+      elPhase.textContent = `Fase: ${idx}/6`;
+      // adjust light & fog
+      const p = phaseInfo[idx-1];
+      hemi.intensity = p.light;
+      scene.fog.density = p.fog;
+      // hint visibility
+      elHint.style.display = 'block';
+      if (idx === 1) elHint.innerHTML = "Dica: mova-se até as <b>bolhas brilhantes</b> para abrir o portão de algas!";
+      if (idx === 2) elHint.innerHTML = "Dica: guie os <b>peixes-luz</b> até corais <b>vermelho, verde e azul</b>.";
+      if (idx === 3) elHint.innerHTML = "Dica: use a <b>lanterna (F)</b> e alinhe os <b>cristais</b> até o receptor!";
+      if (idx === 4) elHint.innerHTML = "Dica: siga a <b>Grande Medusa Guia</b> pelos anéis.";
+      if (idx === 5) elHint.innerHTML = "Dica: empurre/puxe as <b>pedras-runa</b> até as bases.";
+      if (idx === 6) elHint.innerHTML = "Dica: sincronize a <b>lanterna</b> com os <b>pulsos</b> A-B-A.";
+    }
+
+    setPhase(1);
+
+    // ---------- Interaction logic ----------
+    const tmpBox = new THREE.Box3();
+    const tmpVec = new THREE.Vector3();
+
+    function interact(){
+      // Rotate crystals (Phase 3)
+      for (const g of phases){
+        for (const m of g.children){
+          if (m.userData && m.userData.type === 'crystal'){
+            tmpBox.setFromObject(m);
+            if (tmpBox.distanceToPoint(player.position) < 1.2){
+              m.userData.rot = ((m.userData.rot + 1) % 4);
+              m.rotation.y = m.userData.rot * (Math.PI/4);
+              say("Cristal girado!");
+            }
+          }
+          if (m.userData && m.userData.type === 'stone'){
+            tmpBox.setFromObject(m);
+            if (tmpBox.distanceToPoint(player.position) < 1.2){
+              // simple push forward
+              const dir = new THREE.Vector3();
+              dir.subVectors(m.position, player.position).setY(0).normalize();
+              m.position.addScaledVector(dir, 1.2);
+              say("Pedra movida!");
+            }
+          }
         }
       }
-    }
-  }
 
-  // Enemy projectiles (oyster pearls)
-  for(const p of enemyProjectiles){
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += 0.015;
-    p.life--;
-    if(hit(player, p)){
-      p.life = 0;
-      if(player.pizzaTimer <= 0){
-        loseLife(5, 'Uma pérola da ostra te acertou! Agache (S/↓) ou pule para desviar!');
+      // NPCs
+      const d1 = player.position.distanceTo(npcKrabs.position);
+      if (d1 < 1.5 && !haveKrabs){
+        haveKrabs = true;
+        say("Você encontrou o Sirigueijo! Chave de Tesouro obtida.");
+      }
+      const d2 = player.position.distanceTo(npcSquid.position);
+      if (d2 < 1.5 && !haveSquid){
+        haveSquid = true;
+        say("Você libertou o Lula Molusco!");
       }
     }
-  }
-  enemyProjectiles = enemyProjectiles.filter(p => p.life > 0 && p.x > camera - 80 && p.x < camera + W + 80);
 
-  // Puffer poison clouds (spat from mouth, drifting gently)
-  for(const cl of poisonClouds){
-    cl.life--;
-    if(cl.vx){ cl.x += cl.vx; cl.vx *= 0.96; }
-    if(cl.vy){ cl.y += cl.vy; cl.vy *= 0.96; }
-    if(cl.r < cl.maxR) cl.r += 0.65;
-    const dx = (player.x + player.w / 2) - cl.x;
-    const dy = (player.y + player.h / 2) - cl.y;
-    if(Math.hypot(dx, dy) < cl.r + 22 && player.pizzaTimer <= 0){
-      player.slowTimer = Math.max(player.slowTimer, 45);
-      if(frame % 26 === 0){
-        loseLife(5, 'Nuvem de veneno do baiacu! Você ficou lento e perdeu 5% de energia.');
+    function jump(){
+      if (onGround){
+        vel.y = 5.0;
+        onGround = false;
+      } else if (document.getElementById('assistJump').checked){
+        // gentle extra jump boost when near edges
+        vel.y = Math.max(vel.y, 3.0);
       }
     }
-  }
-  poisonClouds = poisonClouds.filter(cl => cl.life > 0);
 
-  // Foods (Burgers, Super-burger, Pizza power-up)
-  for(const f of foods){
-    if(!f.alive) continue;
-    if(f.kind === 'super'){
-      f.x -= 1.4;
-      f.y += Math.sin(frame / 18) * 0.65;
+    // ---------- Movement & physics (very simple) ----------
+    let lastTime = performance.now();
+    const moveDir = new THREE.Vector3();
+    function step(){
+      const now = performance.now();
+      const dt = Math.min(0.033, (now - lastTime)/1000);
+      lastTime = now;
+
+      // Input to moveDir
+      moveDir.set(0,0,0);
+      const spd = 3.2 + (currentPhase>=4 ? 0.6:0);
+      const forward = new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+      forward.y = 0; forward.normalize();
+      const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).multiplyScalar(-1);
+
+      const K = (c)=> keys[c];
+      let ax=0, ay=0;
+      if (K('KeyW')||K('ArrowUp')) ay -= 1;
+      if (K('KeyS')||K('ArrowDown')) ay += 1;
+      if (K('KeyA')||K('ArrowLeft')) ax -= 1;
+      if (K('KeyD')||K('ArrowRight')) ax += 1;
+
+      if (IS_MOBILE && (joyActive || (joyVec.x||joyVec.y))){
+        ax += joyVec.x;
+        ay += joyVec.y;
+      }
+
+      if (K('Space')) { jump(); }
+
+      moveDir.addScaledVector(forward, ay).addScaledVector(right, ax);
+      if (moveDir.lengthSq() > 0){ moveDir.normalize().multiplyScalar(spd); idleTime = 0; } else { idleTime += dt; }
+
+      // gravity
+      vel.y += -9.8 * dt;
+      // integrate
+      player.position.addScaledVector(moveDir, dt);
+      player.position.y += vel.y * dt;
+
+      // ground clamp per phase (flat ground at each y)
+      const p = phaseInfo[currentPhase-1];
+      const gy = p.y + 0.55; // player feet
+      if (player.position.y <= gy){
+        player.position.y = gy;
+        vel.y = 0;
+        onGround = true;
+        lastSafeY = gy;
+      }
+
+      // gentle fall recovery (no harsh punishment)
+      if (player.position.y < gy - 4){
+        player.position.y = lastSafeY;
+        say("Tente por aqui!");
+      }
+
+      // Camera follow with slight offset above shoulder
+      const camTarget = new THREE.Vector3().copy(player.position).add(new THREE.Vector3(0, 1.4, 4.6));
+      camera.position.lerp(camTarget, 0.08);
+      camera.lookAt(player.position.x, player.position.y + 0.9, player.position.z);
+      lantern.target.position.copy(player.position);
+
+      // Lantern update
+      updateLantern(dt);
+
+      // Dica contextual se parado > 10s
+      if (idleTime > 10){
+        elHint.style.display = 'block';
+      } else {
+        elHint.style.display = (currentPhase<=6) ? 'block':'none';
+      }
+
+      // Collisions with bubbles / checkpoints / portals & puzzles update
+      updateWorld(dt);
+
+      // Minimap
+      drawMinimap();
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(step);
     }
-    if(hit(player, f)){
-      f.alive = false;
-      if(f.kind === 'super'){
-        lives++;
-        AudioSys.sfx('pizza');
-        addFloat(f.x, f.y - 10, '+1 VIDA!', '#fff27a');
-        addBurst(f.x + 15, f.y + 15, '#ffe86b', 16);
-        save();
-        msg('SUPER-HAMBÚRGUER! +1 vida extra!');
-      }else if(f.kind === 'pizza'){
-        // +50% inventory items (or +2 if empty) + 7 seconds invincibility
-        const bonus = inventory.length === 0 ? 2 : Math.max(1, Math.ceil(inventory.length * 0.5));
-        const kinds = ['star', 'shell', 'cuke'];
-        for(let k = 0; k < bonus; k++){
-          inventory.push(makeItemObj(kinds[(inventory.length + k) % 3]));
+
+    function updateWorld(dt){
+      // Collectibles & checkpoints & portals
+      for (const g of phases){
+        for (const m of g.children){
+          if (!m.userData) continue;
+          if (m.userData.type === 'bubble'){
+            tmpBox.setFromObject(m);
+            if (tmpBox.distanceToPoint(player.position) < 0.8){
+              g.remove(m);
+              bubblesCount++;
+              elBubbles.textContent = "Bolhas: " + bubblesCount;
+              say("Brilho incrível!");
+            }
+          }
+          if (m.userData.type === 'checkpoint'){
+            tmpBox.setFromObject(m);
+            if (tmpBox.distanceToPoint(player.position) < 1.2){
+              // visual feedback only
+            }
+          }
+          if (m.userData.type === 'portal'){
+            tmpBox.setFromObject(m);
+            if (tmpBox.distanceToPoint(player.position) < 1.0){
+              const idx = m.userData.phaseIndex;
+              // gate rules
+              if (idx===0){
+                const need = phaseInfo[0].needBubbles || 20;
+                if (bubblesCount >= need){ descendTo(2); }
+                else { say(`Coletar ${need} bolhas para descer (faltam ${need - bubblesCount})`); }
+              } else if (idx===1){
+                const puz = phases[1].userData.coralPuzzle;
+                if (puz && puz.done) descendTo(3); else say("Complete o puzzle dos corais!");
+              } else if (idx===2){
+                const puz = phases[2].userData.crystalPuzzle;
+                if (puz && puz.solved) { haveKrabs = true; descendTo(4); }
+                else say("Alinhe os cristais com a lanterna no receptor!");
+              } else if (idx===3){
+                const puz = phases[3].userData.medusaPuzzle;
+                if (puz && puz.solved) descendTo(5); else say("Siga a Grande Medusa pelos anéis!");
+              } else if (idx===4){
+                const puz = phases[4].userData.runesPuzzle;
+                if (puz && puz.solved) { haveSquid = true; descendTo(6); }
+                else say("Ordene as pedras-runa nas bases!");
+              } else if (idx===5){
+                const puz = phases[5].userData.pulsePuzzle;
+                if (puz && puz.solved){
+                  if (haveKrabs && haveSquid){
+                    say("Amigos reunidos! Elevador de bolhas ativado!");
+                    // end
+                    setTimeout(()=> say("Parabéns! Modo Exploração Livre liberado."), 1800);
+                  } else {
+                    say("Encontre Sirigueijo (F3) e Lula Molusco (F5)!");
+                  }
+                } else {
+                  say("Sincronize A-B-A nos pulsos!");
+                }
+              }
+            }
+          }
         }
-        player.pizzaTimer = 420; // 7 seconds at 60fps
-        AudioSys.sfx('pizza');
-        addBurst(player.x + player.w / 2, player.y + player.h / 2, '#ffd84d', 20);
-        addFloat(player.x + player.w / 2, player.y - 18, `🍕 INVENCÍVEL +${bonus} ITENS!`, '#fff27a');
-        msg(`PIZZA POWER-UP! +${bonus} item(ns) na mochila e 7 segundos de invencibilidade!`);
-      }else{
-        energy = Math.min(100, energy + 25);
-        AudioSys.sfx('pickup');
-        addFloat(f.x, f.y - 10, '+25% ENERGIA', '#8bffa8');
-        msg('Hambúrguer delicioso! +25% de energia.');
       }
-      hud();
-    }
-  }
 
-  // Collectible throwable items
-  for(const it of items){
-    if(it.taken) continue;
-    const itemBox = { x: it.x - 18, y: it.y - 18, w: 36, h: 36 };
-    if(hit(player, itemBox)){
-      it.taken = true;
-      const picked = makeItemObj(it.kind);
-      inventory.push(picked);
-      AudioSys.sfx('pickup');
-      addBurst(it.x, it.y, '#9efeff', 7);
-      addFloat(it.x, it.y - 14, `+1 ${picked.icon}`, '#b4ffff');
-      hud();
-      msg(`${picked.name} coletado! Mochila: ${inventory.length}. Aperte X para lançar.`);
-    }
-  }
-
-  // Super-burger halfway spawn
-  if(!spawnedSuper && player.x > 4200){
-    spawnedSuper = true;
-    foods.push({ x: player.x + 300, y: ground - 95, w: 36, h: 30, kind: 'super', alive: true });
-  }
-
-  // Player thrown projectiles (key X / LANÇAR)
-  for(const b of bullets){
-    b.x += b.vx;
-    b.y += b.vy;
-    b.vy += 0.04;
-    b.spin += 0.32;
-    b.life--;
-    if(b.life <= 0 || b.x < camera - 60 || b.x > camera + W + 60){
-      b.alive = false;
-      continue;
-    }
-    const bBox = { x: b.x - 6, y: b.y - 6, w: b.w + 12, h: b.h + 12 };
-    for(const e of enemies){
-      if(e.alive && b.alive && hit(bBox, e)){
-        b.alive = false;
-        killEnemy(e);
-      }
-    }
-    if(b.alive && boss && boss.alive && hit(bBox, boss)){
-      b.alive = false;
-      hurtBoss(Math.max(1.2, boss.max * 0.14));
-    }
-  }
-  bullets = bullets.filter(b => b.alive);
-
-  // Boss AI & Anti-Infinite Bounce Mechanic
-  if(boss && boss.alive){
-    if(boss.hurtFlash > 0) boss.hurtFlash--;
-    if(boss.bounceResetTimer > 0){
-      boss.bounceResetTimer--;
-      if(boss.bounceResetTimer === 0) boss.bounceStreak = 0;
-    }
-
-    const attackGap = phase === 2 ? 44 : phase === 3 ? 82 : phase === 5 ? 68 : 96;
-    if(Math.abs(player.x - boss.x) < 860){
-      boss.attack++;
-      if(boss.attack % attackGap === 0){
-        const kind = phase === 2 ? 'fish' : phase === 3 ? 'egg' : phase === 5 ? 'tooth' : phase === 6 ? 'tentacle' : 'pearl';
-        const count = phase === 2 ? 2 : phase === 6 ? 3 : 1;
-        for(let n = 0; n < count; n++){
-          boss.projectiles.push({
-            x: boss.x + boss.w * 0.35,
-            y: boss.y + boss.h * 0.52 - n * 24,
-            w: kind === 'fish' ? 24 : kind === 'tentacle' ? 34 : 18,
-            h: kind === 'fish' ? 14 : kind === 'tentacle' ? 72 : 18,
-            vx: -(phase === 2 ? 6.8 : phase === 6 ? 4.2 : phase === 3 ? 5.2 : 5.8),
-            kind, super: false
-          });
+      // Coral puzzle update (Phase 2)
+      {
+        const g = phases[1];
+        const puz = g.userData.coralPuzzle;
+        if (puz && !puz.done){
+          // fish follow player if close; check if near target ring
+          for (const f of puz.fishes){
+            const d = f.position.distanceTo(player.position);
+            if (d < 2.2){
+              // follow for short duration
+              tmpVec.copy(player.position).add(new THREE.Vector3(0,0.8,0));
+              f.position.lerp(tmpVec, 0.06);
+            } else {
+              // wander
+              f.position.x += (Math.random()-0.5)*0.04;
+              f.position.z += (Math.random()-0.5)*0.04;
+            }
+            // check target
+            for (const t of puz.targets){
+              if (t.userData.match === f.userData.match){
+                if (f.position.distanceTo(t.position) < 0.9){
+                  // lock to target
+                  f.position.copy(t.position).add(new THREE.Vector3(0,0.1,0));
+                  f.userData.match = -1; // marked placed
+                }
+              }
+            }
+          }
+          const placed = puz.fishes.filter(x => x.userData.match===-1).length;
+          if (placed === puz.fishes.length){
+            puz.done = true;
+            say("Cardume organizado! Portal aberto.");
+          }
         }
-        if(boss.superCount < 3 && boss.attack > 0 && boss.attack % (attackGap * 3) === 0){
-          boss.superCount++;
-          msg(`${boss.kind} usa SUPERPODER ${boss.superCount}/3!`);
-          for(let n = 0; n < 4; n++){
-            boss.projectiles.push({
-              x: boss.x + boss.w * 0.3,
-              y: boss.y + boss.h * 0.32 + n * 24,
-              w: phase === 6 ? 38 : 24,
-              h: phase === 6 ? 86 : 24,
-              vx: -(phase === 6 ? 3.6 : 5.4),
-              kind: phase === 6 ? 'tentacle' : 'super',
-              super: true, life: 150
-            });
+      }
+
+      // Crystal puzzle update (Phase 3)
+      {
+        const g = phases[2];
+        const puz = g.userData.crystalPuzzle;
+        if (puz && !puz.solved){
+          // If lantern on, and crystals roughly facing receiver, solve
+          const rec = puz.receiver.position.clone();
+          let ok = lanternOn;
+          for (const c of puz.crystals){
+            // simple check: rot 2 & 2 faces approximate receiver
+            ok = ok && (c.userData.rot === 2);
+          }
+          if (ok){
+            puz.solved = true;
+            g.remove(puz.door);
+            say("Portais de bolhas abertos! Você encontrou Sirigueijo.");
+          }
+        }
+      }
+
+      // Medusa puzzle update (Phase 4)
+      {
+        const g = phases[3];
+        const puz = g.userData.medusaPuzzle;
+        if (puz && !puz.solved){
+          puz.timer += dt;
+          // medusa gently moves to current waypoint
+          const target = puz.waypoints[puz.idx].position;
+          const m = puz.medusa.position;
+          tmpVec.copy(target).sub(m).multiplyScalar(0.02);
+          m.add(tmpVec);
+          // if close & lantern not scaring (simulate rhythm window: every 1.2s allow light for 0.4s)
+          const beat = (Math.floor(puz.timer / 1.2) % 2)===0; // open window when even
+          const scared = lanternOn && !beat;
+          if (!scared && m.distanceTo(target) < 0.7){
+            puz.idx++;
+            say("Bom ritmo!");
+            if (puz.idx >= puz.waypoints.length){
+              puz.solved = true;
+              say("Grande Medusa guiou o caminho!");
+            }
+          }
+        }
+      }
+
+      // Runes puzzle update (Phase 5)
+      {
+        const g = phases[4];
+        const puz = g.userData.runesPuzzle;
+        if (puz && !puz.solved){
+          let placed = 0;
+          for (let i=0;i<puz.stones.length;i++){
+            const st = puz.stones[i];
+            const sk = puz.sockets[i];
+            if (st.position.distanceTo(sk.position) < 1.0) placed++;
+          }
+          if (placed === puz.stones.length){
+            puz.solved = true;
+            say("Rochas com runas alinhadas! Lula Molusco livre.");
+          }
+        }
+      }
+
+      // Pulse puzzle update (Phase 6)
+      {
+        const g = phases[5];
+        const puz = g.userData.pulsePuzzle;
+        if (puz && !puz.solved){
+          puz.timer += dt;
+          // A pulse every 1.0s, B pulse every 1.6s -> player must toggle lantern A-B-A (~within window)
+          const A = Math.abs(Math.sin(puz.timer * Math.PI*2/2)) > 0.95; // peaks ~1.0s
+          const B = Math.abs(Math.sin(puz.timer * Math.PI*2/3.2)) > 0.95; // peaks ~1.6s
+          // detect player lantern within pulse window
+          if (lanternOn && A && puz.state===0){ puz.state=1; say("A!"); }
+          else if (lanternOn && B && puz.state===1){ puz.state=2; say("B!"); }
+          else if (lanternOn && A && puz.state===2){ puz.state=3; say("A!"); }
+          // complete
+          if (puz.state===3){
+            puz.solved = true;
+            g.remove(puz.gate);
+            say("Câmara do Coral Ancião aberta!");
           }
         }
       }
     }
 
-    for(const p of boss.projectiles){
-      p.x += p.vx;
-      if(p.life) p.life--;
-      if(hit(player, p)){
-        if(p.kind === 'tentacle' && player.pizzaTimer <= 0){
-          player.electroUntil = frame + 42;
-          AudioSys.sfx('zap');
-          msg('CHOQUE! O tentáculo elétrico atingiu você!');
-        }
-        loseLife(5);
-        p.x = -2000;
-      }
-    }
-    boss.projectiles = boss.projectiles.filter(p => p.x > camera - 100 && (!p.life || p.life > 0));
-
-    // Boss movement (normal patrol or quick flee after 2nd consecutive bounce)
-    if(boss.fleeTimer > 0){
-      boss.fleeTimer--;
-      boss.x = clamp(boss.x + boss.fleeDir * 6.5, boss.baseX - 240, worldLength - boss.w - 20);
-    }else{
-      boss.x += boss.dir * 0.9 * Math.pow(1.08, phase - 1);
-      if(boss.x < boss.baseX - 140) boss.dir = 1;
-      if(boss.x > boss.baseX + 120) boss.dir = -1;
+    function descendTo(idx){
+      setPhase(idx);
+      player.position.set(0, phaseInfo[idx-1].y + 0.55, 6);
+      say(`Descendo para a Zona ${phaseInfo[idx-1].name}.`);
     }
 
-    if(hit(player, boss)){
-      const stompBoss = player.vy > 1.8 && (player.y + player.h) < (boss.y + 42);
-      if(stompBoss){
-        boss.bounceStreak++;
-        boss.bounceResetTimer = 110;
-        hurtBoss(1.1);
-
-        if(boss.bounceStreak >= 2){
-          // Anti-infinite bounce: either flee fast OR repel player at 45°!
-          boss.bounceStreak = 0;
-          if(Math.random() < 0.5){
-            // Repel at 45-degree angle
-            const pushDir = (player.x + player.w / 2) <= (boss.x + boss.w / 2) ? -1 : 1;
-            player.vx = pushDir * 1;
-            player.knockVx = pushDir * 12.5;
-            player.vy = -12.5;
-            addFloat(boss.x + boss.w / 2, boss.y - 16, 'REPELIDO!', '#ff9b71');
-            msg(`${boss.kind} repeliu você para longe! Use X para atacar à distância!`);
-          }else{
-            // Boss flees quickly away from player
-            boss.fleeDir = (boss.x < player.x) ? -1 : 1;
-            boss.fleeTimer = 34;
-            player.vy = -10.5;
-            player.knockVx = -boss.fleeDir * 5.5;
-            addFloat(boss.x + boss.w / 2, boss.y - 16, 'FUGIU!', '#7ef5ff');
-            msg(`${boss.kind} escapou rápido para evitar outro pulo!`);
-          }
-        }else{
-          player.vy = -11.5;
-        }
-      }else if(player.pizzaTimer > 0){
-        if(frame % 18 === 0) hurtBoss(0.9);
-      }else{
-        loseLife(5);
-      }
-    }
-  }
-
-  // Update particles & floating texts
-  for(const pt of particles){
-    pt.x += pt.vx;
-    pt.y += pt.vy;
-    pt.vy += 0.08;
-    pt.life--;
-  }
-  particles = particles.filter(pt => pt.life > 0);
-
-  for(const ft of floatingTexts){
-    ft.y -= 0.9;
-    ft.life--;
-  }
-  floatingTexts = floatingTexts.filter(ft => ft.life > 0);
-
-  hud();
-}
-
-// ===================== INPUT LISTENERS (ROCK-SOLID KEY X) =====================
-function isThrowKey(e){
-  if(!e) return false;
-  const k = (e.key || '').toLowerCase();
-  return e.code === 'KeyX' || k === 'x' || e.keyCode === 88;
-}
-
-function handleKeyDown(e){
-  const k = e.key || '';
-  const kl = k.toLowerCase();
-  const code = e.code || '';
-
-  // Splash / Menu quick start with Enter or Space
-  if(state === 'splash'){
-    if(code === 'Enter' || code === 'Space' || k === ' ' || k === 'Enter'){
-      e.preventDefault();
-      showMenu();
-    }
-    return;
-  }
-  if(state === 'menu'){
-    if(code === 'Enter' || code === 'Space' || k === ' ' || k === 'Enter'){
-      e.preventDefault();
-      start(false);
-    }
-    return;
-  }
-  if(state === 'win'){
-    if(code === 'Enter' || code === 'Space' || kl === 'r'){
-      e.preventDefault();
-      start(true);
-    }
-    return;
-  }
-
-  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k) || code === 'Space'){
-    e.preventDefault();
-  }
-
-  keys[k] = true;
-  if(code) keys[code] = true;
-
-  if(code === 'Space' || k === ' ' || k === 'ArrowUp' || code === 'KeyW' || kl === 'w'){
-    if(!e.repeat) jump();
-  }
-  if(isThrowKey(e)){
-    e.preventDefault();
-    e.stopPropagation();
-    attack();
-  }
-  if(code === 'KeyP' || kl === 'p'){
-    if(!e.repeat) togglePause();
-  }
-  if(code === 'KeyM' || kl === 'm'){
-    if(!e.repeat) AudioSys.toggle();
-  }
-}
-
-function handleKeyUp(e){
-  const k = e.key || '';
-  const code = e.code || '';
-  keys[k] = false;
-  if(code) keys[code] = false;
-}
-
-// Capture phase on window guarantees KeyX is never swallowed by buttons or canvas
-window.addEventListener('keydown', handleKeyDown, true);
-window.addEventListener('keyup', handleKeyUp, true);
-window.addEventListener('blur', () => { keys = {}; });
-
-// Clicking anywhere on stage returns focus to canvas for keyboard play
-stageEl.addEventListener('pointerdown', (e) => {
-  if(state === 'play' && e.target === c){
-    c.focus({ preventScroll: true });
-  }
-});
-
-// Mobile touch buttons (non-sticking)
-function holdBtn(id, keyName){
-  const el = document.getElementById(id);
-  if(!el) return;
-  const down = (e) => {
-    e.preventDefault();
-    keys[keyName] = true;
-    el.classList.add('pressed');
-    try{ el.setPointerCapture(e.pointerId); }catch(_){}
-  };
-  const up = () => {
-    keys[keyName] = false;
-    el.classList.remove('pressed');
-  };
-  el.addEventListener('pointerdown', down);
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => el.addEventListener(ev, up));
-}
-holdBtn('leftBtn', 'ArrowLeft');
-holdBtn('rightBtn', 'ArrowRight');
-holdBtn('crouchBtn', 'ArrowDown');
-
-const jumpBtn = document.getElementById('jumpBtn');
-if(jumpBtn){
-  jumpBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    jumpBtn.classList.add('pressed');
-    jump();
-  });
-  ['pointerup','pointercancel'].forEach(ev => jumpBtn.addEventListener(ev, () => jumpBtn.classList.remove('pressed')));
-}
-
-// Non-sticking LANÇAR button: clean single-tap action
-const throwBtn = document.getElementById('throwBtn');
-if(throwBtn){
-  let lastTap = 0;
-  throwBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    const now = performance.now();
-    if(now - lastTap < 120) return;
-    lastTap = now;
-    attack();
-  });
-  throwBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    throwBtn.classList.add('pressed');
-    const now = performance.now();
-    if(now - lastTap < 120) return;
-    lastTap = now;
-    attack();
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev => {
-    throwBtn.addEventListener(ev, () => throwBtn.classList.remove('pressed'));
-  });
-}
-
-// ===================== WORLD, CORALS, ITEMS & VICTORY RENDERING =====================
-function roundRect(x, y, w, h, r, color){
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fill();
-}
-
-function drawReef(rf){
-  const sx = rf.x - camera;
-  if(sx + rf.w < -40 || sx > W + 40) return;
-  ctx.save();
-
-  // Coral trunk / pillar reaching toward seafloor
-  const stemX = sx + rf.w * 0.5;
-  ctx.fillStyle = '#0e4964aa';
-  ctx.beginPath();
-  ctx.moveTo(stemX - 18, ground + 6);
-  ctx.quadraticCurveTo(stemX - 10, (rf.y + ground) * 0.5, stemX - 14, rf.y + 14);
-  ctx.lineTo(stemX + 14, rf.y + 14);
-  ctx.quadraticCurveTo(stemX + 10, (rf.y + ground) * 0.5, stemX + 18, ground + 6);
-  ctx.closePath();
-  ctx.fill();
-
-  // Secondary coral branches underneath
-  ctx.strokeStyle = rf.color;
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(stemX, rf.y + 18);
-  ctx.lineTo(sx + 22, rf.y + 10);
-  ctx.moveTo(stemX, rf.y + 18);
-  ctx.lineTo(sx + rf.w - 22, rf.y + 10);
-  ctx.stroke();
-
-  // Main climbable coral shelf (bumpy organic top)
-  ctx.fillStyle = rf.color;
-  ctx.beginPath();
-  ctx.roundRect(sx, rf.y, rf.w, rf.h, 12);
-  ctx.fill();
-
-  // Scalloped coral ridge on top so it clearly reads as a climbable platform
-  const bumps = Math.max(4, Math.floor(rf.w / 24));
-  for(let i = 0; i < bumps; i++){
-    const bx = sx + 14 + (i * (rf.w - 28)) / Math.max(1, bumps - 1);
-    ctx.fillStyle = rf.color;
-    ctx.beginPath();
-    ctx.arc(bx, rf.y + 4, 11, Math.PI, 0);
-    ctx.fill();
-  }
-
-  // Highlight rim and coral pores
-  ctx.strokeStyle = '#ffffffaa';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(sx + 10, rf.y + 2);
-  ctx.lineTo(sx + rf.w - 10, rf.y + 2);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff55';
-  for(let i = 0; i < 5; i++){
-    ctx.beginPath();
-    ctx.arc(sx + 18 + i * ((rf.w - 36) / 4), rf.y + 12 + (i % 2) * 3, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawWorld(){
-  let g = ctx.createLinearGradient(0, 0, 0, H);
-  const water = [
-    ['#52e6d4','#097d98','#f5d08a'],
-    ['#132945','#244e6e','#565f70'],
-    ['#bf83e3','#643fae','#e5a7dc'],
-    ['#ff9b42','#b83630','#381e38'],
-    ['#08132b','#11204a','#252754'],
-    ['#14254a','#2c2378','#1f194b']
-  ][phase - 1];
-  g.addColorStop(0, water[0]);
-  g.addColorStop(0.72, water[1]);
-  g.addColorStop(1, water[2]);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
-  // Far atmospheric layer
-  ctx.save();
-  if(phase === 1){
-    ctx.globalAlpha = 0.16;
-    ctx.fillStyle = '#edffb5';
-    for(let i = 0; i < 7; i++){
-      const x = i * 165 - 90 + Math.sin(frame / 100 + i) * 24;
-      ctx.beginPath();
-      ctx.moveTo(x, 0); ctx.lineTo(x + 42, 0); ctx.lineTo(x + 175, 430); ctx.lineTo(x + 120, 430);
-      ctx.fill();
-    }
-    for(let i = 0; i < 12; i++){
-      const x = ((i * 131 - frame * 0.7) % (W + 40) + W + 40) % (W + 40);
-      ctx.fillStyle = '#ffe385';
-      ctx.beginPath();
-      ctx.arc(x, 120 + (i % 4) * 60, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }else if(phase === 2){
-    ctx.fillStyle = '#0b182b';
-    for(let i = 0; i < 9; i++){
-      const x = ((i * 145 - camera * 0.28) % (W + 150) + W + 150) % (W + 150) - 60;
-      ctx.beginPath();
-      ctx.moveTo(x, 0); ctx.lineTo(x + 90, 0); ctx.lineTo(x + 56, 92 + (i % 3) * 38);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.globalAlpha = 0.2;
-    for(let i = 0; i < 16; i++){
-      ctx.fillStyle = '#bdeaff';
-      ctx.beginPath();
-      ctx.arc((i * 79 + frame * 0.15) % W, 80 + (i % 5) * 70, 10 + (i % 4) * 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }else if(phase === 3){
-    ctx.fillStyle = '#f6c8ff';
-    for(let i = 0; i < 14; i++){
-      const x = (i * 83 + Math.sin(frame / 20 + i) * 28 + W) % W;
-      const y = (i * 57 + frame * (0.7 + (i % 3) * 0.25)) % H;
-      ctx.globalAlpha = 0.16 + (i % 3) * 0.09;
-      ctx.beginPath(); ctx.arc(x, y, 5 + (i % 4) * 3, 0, Math.PI * 2); ctx.fill();
-    }
-    // Electric hazard zaps in Phase 3
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = '#fff59d';
-    ctx.lineWidth = 3;
-    for(let i = 0; i < 5; i++){
-      const zx = ((i * 217 + frame * 2.3 - camera * 0.4) % (W + 100) + W + 100) % (W + 100) - 50;
-      const zy = 105 + (i % 3) * 86 + Math.sin(frame / 16 + i) * 24;
-      ctx.beginPath();
-      ctx.moveTo(zx - 12, zy - 14);
-      ctx.lineTo(zx + 4, zy - 2);
-      ctx.lineTo(zx - 6, zy + 4);
-      ctx.lineTo(zx + 12, zy + 16);
-      ctx.stroke();
-    }
-  }else if(phase === 4){
-    for(let i = 0; i < 12; i++){
-      const x = (i * 97 + frame * (i % 2 ? 1 : -0.65) + W * 3) % W;
-      const y = 470 - (frame * (1 + (i % 3) * 0.5) + i * 41) % 490;
-      ctx.globalAlpha = 0.7;
-      ctx.fillStyle = i % 2 ? '#ffcf6b' : '#ff684a';
-      ctx.beginPath(); ctx.arc(x, y, 3 + (i % 3), 0, Math.PI * 2); ctx.fill();
-    }
-    // Phase 4 geysers
-    for(let i = 0; i < 7; i++){
-      const gx = ((i * 165 - camera * 0.55) % (W + 100) + W + 100) % (W + 100) - 30;
-      const cycle = (frame + i * 31) % 180;
-      if(cycle > 90 && cycle < 150){
-        const active = cycle > 105;
-        ctx.globalAlpha = active ? 0.75 : 0.3;
-        ctx.fillStyle = active ? '#ffbe4d' : '#ff8c42';
-        ctx.fillRect(gx - 16, active ? ground - 105 : ground - 30, 32, active ? 105 : 30);
-      }
-    }
-  }else{
-    ctx.fillStyle = '#b5ecff';
-    ctx.globalAlpha = 0.45;
-    for(let i = 0; i < 55; i++){
-      const x = (i * 79 + Math.sin(frame / 60 + i) * 8) % W;
-      const y = (i * 53 + frame * (0.15 + (i % 4) * 0.04)) % H;
-      ctx.fillRect(x, y, 1.8, 1.8);
-    }
-  }
-  ctx.restore();
-
-  // Midground parallax scenery
-  ctx.save();
-  ctx.translate(-((camera * (phase === 4 ? 0.55 : 0.25)) % 960), 0);
-  for(let rep = 0; rep < 2; rep++){
-    ctx.save();
-    ctx.translate(rep * 960, 0);
-    if(phase === 1){
-      for(let i = 0; i < 12; i++){
-        const x = i * 82;
-        ctx.strokeStyle = ['#ff7087','#eaaa46','#83e1c5'][i % 3];
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(x, 438);
-        ctx.bezierCurveTo(x - 22, 390, x + 22, 365, x, 322 + (i % 4) * 10);
-        ctx.stroke();
-      }
-    }else if(phase === 2){
-      ctx.fillStyle = '#535c6e';
-      for(let i = 0; i < 11; i++){
-        const x = i * 92;
-        ctx.beginPath();
-        ctx.moveTo(x, 432);
-        ctx.lineTo(x + 12, 360 - (i % 4) * 20);
-        ctx.lineTo(x + 42, 392);
-        ctx.lineTo(x + 70, 340 - (i % 3) * 22);
-        ctx.lineTo(x + 94, 432);
-        ctx.fill();
-      }
-    }else if(phase === 3){
-      for(let i = 0; i < 8; i++){
-        const x = i * 125 + Math.sin(frame / 16 + i) * 14;
-        const y = 110 + (i % 4) * 70;
-        ctx.strokeStyle = '#fbddff88';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 20, y + 28, x, y + 54);
-        ctx.stroke();
-        ctx.fillStyle = '#e9b2ff88';
-        ctx.beginPath(); ctx.arc(x, y, 16, Math.PI, 0); ctx.fill();
-      }
-    }else if(phase === 4){
-      ctx.fillStyle = '#622d37';
-      for(let i = 0; i < 6; i++){
-        const x = i * 165;
-        ctx.beginPath();
-        ctx.moveTo(x, 432); ctx.lineTo(x + 55, 330 - (i % 3) * 28); ctx.lineTo(x + 115, 432);
-        ctx.fill();
-      }
-    }else{
-      ctx.fillStyle = '#404f70';
-      for(let i = 0; i < 8; i++){
-        const x = i * 128;
-        ctx.fillRect(x, 305, 32, 128);
-        ctx.fillRect(x - 10, 294, 52, 14);
-      }
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-
-  // Seafloor terrain
-  ctx.fillStyle = ['#efd39a','#686b74','#cfacd8','#853c35','#24263f','#27264c'][phase - 1];
-  ctx.beginPath();
-  ctx.moveTo(0, 434);
-  for(let x = 0; x <= W; x += 60){
-    const wave = phase === 4
-      ? Math.sin((x + camera) * 0.035 + frame / 12) * 8
-      : Math.sin((x + camera) * 0.014) * 10;
-    ctx.lineTo(x, 424 + wave);
-  }
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Gentle foreground seaweed in Phase 1
-  if(phase === 1){
-    for(let i = 0; i < 16; i++){
-      const x = ((i * 97 - camera * 0.65) % (W + 40) + W + 40) % (W + 40);
-      ctx.strokeStyle = i % 2 ? '#f185a6' : '#4ab7b0';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(x, 468);
-      ctx.quadraticCurveTo(x - 12, 432, x + Math.sin(frame / 28 + i) * 10, 398 - (i % 4) * 8);
-      ctx.stroke();
-    }
-  }
-
-  // Climbable Coral Reef Platforms
-  for(const rf of reefs) drawReef(rf);
-}
-
-function drawItemsAndPickups(){
-  // Throwable collectibles
-  for(const it of items){
-    if(it.taken) continue;
-    const sx = it.x - camera;
-    if(sx < -36 || sx > W + 36) continue;
-    const bobY = it.y + Math.sin(frame / 14 + it.bob) * 5;
-    ctx.save();
-    ctx.fillStyle = '#ffffff44';
-    ctx.beginPath();
-    ctx.arc(sx, bobY - 4, 17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.font = '26px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(it.kind === 'star' ? '⭐' : it.kind === 'shell' ? '🐚' : '🥒', sx, bobY - 3);
-    ctx.restore();
-  }
-
-  // Foods (Burgers, Super-burger, Pizza power-up)
-  for(const f of foods){
-    if(!f.alive) continue;
-    const sx = f.x - camera;
-    if(sx < -50 || sx > W + 50) continue;
-    ctx.save();
-    const bob = Math.sin(frame / 12 + f.x * 0.02) * 4;
-    if(f.kind === 'pizza'){
-      // Glowing Pizza Power-up aura
-      const glow = ctx.createRadialGradient(sx + 18, f.y + 16 + bob, 4, sx + 18, f.y + 16 + bob, 28);
-      glow.addColorStop(0, '#fff799dd');
-      glow.addColorStop(0.6, '#ffae2b88');
-      glow.addColorStop(1, '#ffae2b00');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sx + 18, f.y + 16 + bob, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = '30px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🍕', sx + 18, f.y + 16 + bob);
-    }else if(f.kind === 'super'){
-      ctx.shadowColor = '#fff27a';
-      ctx.shadowBlur = 14;
-      ctx.font = '32px sans-serif';
-      ctx.fillText('🍔✨', sx, f.y + 24 + bob);
-    }else{
-      ctx.font = '26px sans-serif';
-      ctx.fillText('🍔', sx, f.y + 22 + bob * 0.5);
-    }
-    ctx.restore();
-  }
-
-  // Puffer poison clouds
-  for(const cl of poisonClouds){
-    const sx = cl.x - camera;
-    if(sx < -90 || sx > W + 90) continue;
-    const alpha = clamp(cl.life / cl.maxLife, 0, 1) * 0.55;
-    ctx.save();
-    const grad = ctx.createRadialGradient(sx, cl.y, 4, sx, cl.y, cl.r);
-    grad.addColorStop(0, `rgba(145, 255, 80, ${alpha})`);
-    grad.addColorStop(0.65, `rgba(104, 52, 178, ${alpha * 0.9})`);
-    grad.addColorStop(1, 'rgba(82, 34, 140, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(sx, cl.y, cl.r, 0, Math.PI * 2);
-    ctx.fill();
-    // Tiny poison bubbles inside cloud
-    ctx.fillStyle = `rgba(205, 255, 130, ${alpha * 1.2})`;
-    for(let i = 0; i < 4; i++){
-      const a = frame * 0.05 + i * 1.57;
-      ctx.beginPath();
-      ctx.arc(sx + Math.cos(a) * cl.r * 0.48, cl.y + Math.sin(a) * cl.r * 0.42, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  // Enemy oyster pearls
-  for(const p of enemyProjectiles){
-    const sx = p.x - camera;
-    ctx.save();
-    ctx.shadowColor = '#c9fbff';
-    ctx.shadowBlur = 10;
-    const pg = ctx.createRadialGradient(sx + 6, p.y + 6, 1, sx + 9, p.y + 9, 10);
-    pg.addColorStop(0, '#ffffff');
-    pg.addColorStop(0.65, '#d8f6ff');
-    pg.addColorStop(1, '#79afc2');
-    ctx.fillStyle = pg;
-    ctx.beginPath();
-    ctx.arc(sx + 9, p.y + 9, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#5f90a3';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Player thrown bullets (spinning with trail)
-  for(const b of bullets){
-    const sx = b.x - camera;
-    ctx.save();
-    ctx.translate(sx + 14, b.y + 14);
-    // Motion glow trail
-    ctx.fillStyle = '#fff59d66';
-    ctx.beginPath();
-    ctx.ellipse(-Math.sign(b.vx) * 12, 0, 14, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.rotate(b.spin);
-    ctx.font = '26px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(b.icon || '⭐', 0, 1);
-    ctx.restore();
-  }
-
-  // Particles
-  for(const pt of particles){
-    const sx = pt.x - camera;
-    ctx.save();
-    ctx.globalAlpha = clamp(pt.life / 28, 0, 1);
-    ctx.fillStyle = pt.color;
-    ctx.beginPath();
-    ctx.arc(sx, pt.y, pt.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Floating feedback texts
-  for(const ft of floatingTexts){
-    const sx = ft.x - camera;
-    ctx.save();
-    ctx.globalAlpha = clamp(ft.life / 24, 0, 1);
-    ctx.font = '900 16px system-ui';
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#042438cc';
-    ctx.strokeText(ft.text, sx, ft.y);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, sx, ft.y);
-    ctx.restore();
-  }
-}
-
-function drawVictory(){
-  victoryTick++;
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#72e3e8');
-  bg.addColorStop(0.55, '#f7dd9c');
-  bg.addColorStop(1, '#d98a55');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // Siri Cascudo interior wall & wood floor
-  ctx.fillStyle = '#fff0be';
-  ctx.fillRect(0, 0, W, 295);
-  ctx.fillStyle = '#c85842';
-  ctx.fillRect(0, 292, W, 248);
-  ctx.fillStyle = '#ffe6a5';
-  ctx.fillRect(0, 298, W, 16);
-
-  // Animated confetti & celebratory bubbles
-  const confColors = ['#ff595e','#ffca3a','#8ac926','#1982c4','#ff8ce3'];
-  for(let i = 0; i < 34; i++){
-    const cx = (i * 47 + Math.sin(victoryTick / 20 + i) * 28 + W) % W;
-    const cy = (i * 33 + victoryTick * (1.4 + (i % 3) * 0.5)) % H;
-    ctx.fillStyle = confColors[i % confColors.length];
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(victoryTick * 0.08 + i);
-    ctx.fillRect(-5, -3, 10, 6);
-    ctx.restore();
-  }
-
-  // Siri Cascudo wooden sign & counter
-  ctx.fillStyle = '#6a3b2e';
-  ctx.fillRect(36, 62, 184, 214);
-  ctx.fillStyle = '#f8d87d';
-  ctx.fillRect(52, 80, 152, 178);
-  ctx.fillStyle = '#703a2c';
-  ctx.font = 'bold 24px system-ui';
-  ctx.textAlign = 'center';
-  ctx.fillText('SIRI CASCUDO', 128, 114);
-  ctx.font = 'bold 14px system-ui';
-  ctx.fillText('FESTA DA VITÓRIA!', 128, 138);
-  ctx.font = '38px sans-serif';
-  ctx.fillText('🍔', 128, 200);
-
-  // Banquet table piled with hamburgers
-  ctx.fillStyle = '#75432e';
-  ctx.fillRect(255, 340, 480, 24);
-  ctx.fillRect(295, 364, 20, 140);
-  ctx.fillRect(675, 364, 20, 140);
-  ctx.fillStyle = '#f6cf83';
-  ctx.fillRect(235, 328, 520, 18);
-
-  // Hamburgers on table (one bounces toward hero's mouth!)
-  for(let i = 0; i < 8; i++){
-    const bx = 280 + (i % 4) * 112;
-    const by = 304 - Math.floor(i / 4) * 28;
-    ctx.fillStyle = '#6c3a25';
-    ctx.beginPath(); ctx.ellipse(bx, by, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f5d854';
-    ctx.fillRect(bx - 24, by - 9, 48, 5);
-    ctx.fillStyle = '#57b847';
-    ctx.fillRect(bx - 26, by - 13, 52, 4);
-    ctx.fillStyle = '#e88738';
-    ctx.beginPath(); ctx.ellipse(bx, by - 17, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Animated celebrating hero jumping & eating a hamburger!
-  if(player){
-    const hop = Math.abs(Math.sin(victoryTick * 0.12)) * 28;
-    const oldCam = camera, oldInv = player.invul, oldX = player.x, oldY = player.y, oldCrouch = player.crouching;
-    camera = 0;
-    player.x = 128;
-    player.y = ground - STAND_H - hop;
-    player.h = STAND_H;
-    player.crouching = false;
-    player.face = 1;
-    player.invul = 0;
-    player.pizzaTimer = 0;
-    drawPlayer();
-
-    // Floating burger being munched by the hero
-    const chomp = Math.sin(victoryTick * 0.24) * 6;
-    ctx.font = '32px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🍔', 208 + chomp, ground - 64 - hop);
-    if(Math.floor(victoryTick / 16) % 2 === 0){
-      ctx.font = 'bold 18px system-ui';
-      ctx.fillStyle = '#6d2d0d';
-      ctx.fillText('NHAM! 😋', 214, ground - 96 - hop);
+    // minimap
+    const mapCanvas = document.getElementById('map');
+    const mapCtx = mapCanvas.getContext('2d');
+    function drawMinimap(){
+      const w = mapCanvas.width, h = mapCanvas.height;
+      mapCtx.clearRect(0,0,w,h);
+      mapCtx.fillStyle = 'rgba(255,255,255,0.08)';
+      mapCtx.fillRect(0,0,w,h);
+      mapCtx.fillStyle = '#6cf';
+      const x = (player.position.x + 20) / 40 * w;
+      const y = (player.position.z + 20) / 40 * h;
+      mapCtx.beginPath(); mapCtx.arc(x, y, 4, 0, Math.PI*2); mapCtx.fill();
+      // goal indicator
+      mapCtx.fillStyle = '#9f9';
+      mapCtx.fillRect(w/2-3, 8, 6, 6);
     }
 
-    camera = oldCam;
-    player.invul = oldInv;
-    player.x = oldX;
-    player.y = oldY;
-    player.crouching = oldCrouch;
-  }
-
-  // Banner & Mr. Krabs speech bubble
-  ctx.fillStyle = '#142d4c';
-  ctx.font = '1000 30px system-ui';
-  ctx.textAlign = 'center';
-  ctx.fillText('🏆 CAMPEÃO DO FUNDO DO MAR! 🏆', 480, 44);
-
-  ctx.fillStyle = '#fffdf0';
-  ctx.strokeStyle = '#794b38';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(245, 70, 680, 148, 22);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#15384b';
-  ctx.font = 'bold 24px system-ui';
-  ctx.fillText('“Parabéns! Você salvou a Fenda do Biquíni', 585, 118);
-  ctx.fillText('e ganhou hambúrgueres infinitos!”', 585, 152);
-  ctx.fillStyle = '#99531c';
-  ctx.font = 'bold 17px system-ui';
-  ctx.fillText('— Seu Sirigueijo · Aperte ENTER ou ESPAÇO para jogar de novo', 585, 192);
-  ctx.textAlign = 'left';
-}
-
-// ===================== EXPRESSIVE PLAYER, ENEMIES & BOSSES =====================
-function drawPlayer(){
-  if(!player) return;
-  const x = player.x - camera;
-  const y = player.y;
-  if(player.invul > 0 && player.pizzaTimer <= 0 && Math.floor(frame / 5) % 2 === 0) return;
-
-  ctx.save();
-  ctx.translate(x, y);
-
-  // Pizza Invincibility golden aura & orbiting sparkles
-  if(player.pizzaTimer > 0){
-    const cx = player.w / 2, cy = player.h / 2;
-    const pulse = 1 + Math.sin(frame * 0.25) * 0.08;
-    const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(player.w, player.h) * 0.85 * pulse);
-    aura.addColorStop(0, 'rgba(255, 245, 130, 0.55)');
-    aura.addColorStop(0.6, 'rgba(255, 180, 40, 0.32)');
-    aura.addColorStop(1, 'rgba(255, 140, 0, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(player.w, player.h) * 0.85 * pulse, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Orbiting mini pizza/star sparkles
-    for(let i = 0; i < 4; i++){
-      const ang = frame * 0.12 + i * (Math.PI / 2);
-      const ox = cx + Math.cos(ang) * (player.w * 0.72);
-      const oy = cy + Math.sin(ang) * (player.h * 0.52);
-      ctx.fillStyle = i % 2 ? '#fff899' : '#ffb833';
-      ctx.beginPath();
-      ctx.arc(ox, oy, 4, 0, Math.PI * 2);
-      ctx.fill();
+    function showSettings(){
+      const s = document.getElementById('settings');
+      s.style.display = (s.style.display==='none' || !s.style.display) ? 'block':'none';
     }
-  }
 
-  // Poisoned green-purple tint ring if slowed by pufferfish
-  if(player.slowTimer > 0){
-    ctx.fillStyle = 'rgba(130, 230, 80, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(player.w / 2, player.h / 2, player.w * 0.6, player.h * 0.55, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Electric shock effect above head
-  if(player.electroUntil && frame < player.electroUntil){
-    ctx.save();
-    ctx.fillStyle = '#fff27a';
-    ctx.shadowColor = '#68f7ff';
-    ctx.shadowBlur = 18;
-    ctx.font = 'bold 28px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText('⚡☠⚡', player.w / 2, -10);
-    ctx.restore();
-  }
-
-  // Flip horizontally according to facing direction
-  if(player.face < 0){
-    ctx.translate(player.w, 0);
-    ctx.scale(-1, 1);
-  }
-
-  // Scale cleanly for standing vs crouching (45% vertical reduction)
-  const sy = player.crouching ? (CROUCH_H / STAND_H) : 1;
-  const sxScale = player.crouching ? 1.12 : 1;
-  if(player.crouching){
-    ctx.translate(-player.w * 0.06, 0);
-  }
-  ctx.scale(1.72 * sxScale, 1.72 * sy);
-
-  const walk = Math.sin(player.anim * 2) * (Math.abs(player.vx) > 0 ? 2.5 : 0);
-
-  if(selected === 'bob'){
-    // Sponge body with outline
-    roundRect(3, 1, 36, 36, 7, '#f7d835');
-    ctx.strokeStyle = '#c99c12';
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(3.5, 1.5, 35, 35);
-    // Sponge pores
-    ctx.fillStyle = '#b9a620';
-    [[8,7,2.1],[33,8,1.8],[9,28,1.7],[34,27,2],[21,5,1.5]].forEach(([px,py,pr]) => {
-      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    // High contrast option
+    document.getElementById('highContrast').addEventListener('change', (e)=>{
+      const on = e.target.checked;
+      renderer.setClearColor(on ? 0x000000 : 0x02111b, 1);
     });
-    // Shirt, tie & pants
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(5, 33, 32, 7);
-    ctx.fillStyle = '#e84133';
-    ctx.beginPath(); ctx.moveTo(19, 34); ctx.lineTo(25, 34); ctx.lineTo(22, 43); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#8a552a';
-    ctx.fillRect(5, 40, 32, 12);
-    // Legs & shoes
-    ctx.fillStyle = '#f7d835';
-    ctx.fillRect(10, 52, 4, 4 + walk * 0.3);
-    ctx.fillRect(28, 52, 4, 4 - walk * 0.3);
-    ctx.fillStyle = '#1d2d35';
-    ctx.beginPath(); ctx.ellipse(12, 56 + walk * 0.3, 5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(30, 56 - walk * 0.3, 5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-    // Expressive eyes + lashes
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(16, 17, 6.5, 7.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(27, 17, 6.5, 7.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1890cc';
-    ctx.beginPath(); ctx.arc(17.5, 18, 3.1, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(28.5, 18, 3.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#111';
-    ctx.beginPath(); ctx.arc(18, 18, 1.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(29, 18, 1.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(16.8, 16.5, 1, 0, Math.PI * 2); ctx.arc(27.8, 16.5, 1, 0, Math.PI * 2); ctx.fill();
-    // Nose & cheeky smile with 2 buck teeth
-    ctx.fillStyle = '#f7d835';
-    ctx.strokeStyle = '#b58a12';
-    ctx.beginPath(); ctx.ellipse(23.5, 22, 3.2, 2, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#7b341e';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(21.5, 24.5, 7.5, 0.2, 2.85); ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(19, 29.5, 2.8, 3.2);
-    ctx.fillRect(22.4, 29.5, 2.8, 3.2);
-    // Throwing arm animation
-    if(player.throwAnim > 0){
-      ctx.strokeStyle = '#f7d835';
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(35, 34); ctx.lineTo(44, 25); ctx.stroke();
-    }
-  }else if(selected === 'pat'){
-    // Patrick body
-    ctx.fillStyle = '#f28fa3';
-    ctx.strokeStyle = '#c86077';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(5, 48); ctx.lineTo(10, 20); ctx.lineTo(19, 1); ctx.lineTo(28, 6); ctx.lineTo(39, 47);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // Expressive eyebrows & eyes
-    ctx.strokeStyle = '#5c2633';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(14, 12); ctx.lineTo(22, 13); ctx.moveTo(26, 14); ctx.lineTo(34, 12); ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(19, 20, 6, 7.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(29, 21, 5.6, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#111';
-    ctx.beginPath(); ctx.arc(20.5, 21, 2.2, 0, Math.PI * 2); ctx.arc(30.5, 22, 2.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(19.5, 19.5, 0.9, 0, Math.PI * 2); ctx.arc(29.5, 20.5, 0.9, 0, Math.PI * 2); ctx.fill();
-    // Big goofy smile
-    ctx.strokeStyle = '#7b3042';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(24, 28, 6.5, 0.15, 2.95); ctx.stroke();
-    // Green floral shorts
-    ctx.fillStyle = '#7ec93b';
-    ctx.fillRect(8, 43, 29, 11);
-    ctx.fillStyle = '#d96fb8';
-    ctx.beginPath(); ctx.arc(16, 49, 2.8, 0, Math.PI * 2); ctx.arc(29, 48, 2.8, 0, Math.PI * 2); ctx.fill();
-    // Feet
-    ctx.fillStyle = '#f28fa3';
-    ctx.fillRect(11, 54, 7, 3.5 + walk * 0.25);
-    ctx.fillRect(27, 54, 7, 3.5 - walk * 0.25);
-  }else{
-    // Squidward body
-    ctx.fillStyle = '#74ccb2';
-    ctx.strokeStyle = '#408f7b';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.ellipse(21, 13, 18, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillRect(14, 23, 14, 24);
-    // Half-lidded unimpressed eyes (classic Squidward expression!)
-    ctx.fillStyle = '#f4efc3';
-    ctx.strokeStyle = '#2d5c50';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(16, 18, 5.5, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(27, 18, 5.5, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#b53c43';
-    ctx.beginPath(); ctx.ellipse(17, 20, 2, 3.4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(28, 20, 2, 3.4, 0, 0, Math.PI * 2); ctx.fill();
-    // Heavy eyelids
-    ctx.fillStyle = '#74ccb2';
-    ctx.fillRect(10, 11, 12, 6);
-    ctx.fillRect(21, 11, 12, 6);
-    ctx.strokeStyle = '#2d5c50';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(10, 17); ctx.lineTo(22, 17); ctx.moveTo(21, 17); ctx.lineTo(33, 17); ctx.stroke();
-    // Long drooping nose & frown
-    ctx.fillStyle = '#68bfa5';
-    ctx.beginPath(); ctx.ellipse(22, 26, 3.5, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#2d5c50';
-    ctx.beginPath(); ctx.arc(21, 33, 5, 3.5, 5.9); ctx.stroke();
-    // Brown shirt & tentacles
-    ctx.fillStyle = '#ad782d';
-    ctx.fillRect(12, 33, 18, 17);
-    ctx.strokeStyle = '#74ccb2';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(16, 50); ctx.lineTo(14, 57); ctx.lineTo(8, 57 + walk * 0.25);
-    ctx.moveTo(26, 50); ctx.lineTo(28, 57); ctx.lineTo(34, 57 - walk * 0.25);
-    ctx.stroke();
-  }
 
-  ctx.restore();
-}
-
-function drawEnemy(e, sx){
-  ctx.save();
-  ctx.translate(sx, e.y);
-
-  // ==================== 1. PEIXE ELÉTRICO (AURA ELÉTRICA + NADADEIRAS + EXPRESSÃO) ====================
-  if(e.kind === 'electric'){
-    const cx = e.w / 2;
-    const cy = e.h / 2;
-    const facing = e.dir >= 0 ? 1 : -1;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Outer pulsing ELECTRIC AURA (multi-layered cyan & yellow glow)
-    const auraR = 48 + Math.sin(frame * 0.28 + e.bob) * 6;
-    const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, auraR);
-    aura.addColorStop(0, 'rgba(230, 255, 255, 0.75)');
-    aura.addColorStop(0.45, 'rgba(64, 240, 255, 0.45)');
-    aura.addColorStop(0.78, 'rgba(255, 245, 110, 0.25)');
-    aura.addColorStop(1, 'rgba(20, 170, 255, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, auraR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Electric aura outer ring crackling
-    ctx.strokeStyle = (frame % 6 < 3) ? '#7df9ff' : '#fff885';
-    ctx.lineWidth = 2.2;
-    ctx.shadowColor = '#5ceeff';
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    for(let a = 0; a <= 16; a++){
-      const ang = (a / 16) * Math.PI * 2 + frame * 0.06;
-      const jitter = (a % 2 === 0 ? 1 : -1) * (3 + Math.sin(frame * 0.5 + a) * 2.5);
-      const rx = Math.cos(ang) * (42 + jitter);
-      const ry = Math.sin(ang) * (29 + jitter);
-      if(a === 0) ctx.moveTo(rx, ry);
-      else ctx.lineTo(rx, ry);
-    }
-    ctx.closePath();
-    ctx.stroke();
-
-    // Flip fish body based on swimming direction
-    ctx.save();
-    ctx.scale(facing, 1);
-
-    const tailWag = Math.sin(frame * 0.35 + e.bob) * 7;
-
-    // NADADEIRA CAUDAL (forked tail fin)
-    ctx.fillStyle = '#40e8ff';
-    ctx.strokeStyle = '#e5ffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-24, 0);
-    ctx.lineTo(-44, -15 + tailWag);
-    ctx.lineTo(-36, tailWag * 0.4);
-    ctx.lineTo(-44, 15 + tailWag);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // NADADEIRA DORSAL (spiky electric top fin)
-    ctx.fillStyle = '#fff066';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-14, -14);
-    ctx.lineTo(-8, -29);
-    ctx.lineTo(-1, -18);
-    ctx.lineTo(6, -30);
-    ctx.lineTo(13, -15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // NADADEIRA VENTRAL (bottom fin)
-    ctx.fillStyle = '#5eeeff';
-    ctx.beginPath();
-    ctx.moveTo(-8, 15);
-    ctx.lineTo(-16, 25);
-    ctx.lineTo(2, 17);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Main sleek electric fish body
-    const bodyGrad = ctx.createRadialGradient(8, -4, 4, 0, 0, 34);
-    bodyGrad.addColorStop(0, '#f2ffff');
-    bodyGrad.addColorStop(0.42, '#4aeaff');
-    bodyGrad.addColorStop(1, '#0c6ea8');
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = '#d4ffff';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 30, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Lightning zig-zag stripes on body
-    ctx.strokeStyle = '#fff670';
-    ctx.lineWidth = 3;
-    for(let i = 0; i < 3; i++){
-      const lx = -16 + i * 11;
-      ctx.beginPath();
-      ctx.moveTo(lx + 2, -12);
-      ctx.lineTo(lx - 3, -2);
-      ctx.lineTo(lx + 3, 2);
-      ctx.lineTo(lx - 2, 12);
-      ctx.stroke();
-    }
-
-    // NADADEIRA PEITORAL (animated side fin)
-    const finFlap = Math.sin(frame * 0.3 + e.bob) * 0.35;
-    ctx.save();
-    ctx.translate(2, 6);
-    ctx.rotate(finFlap);
-    ctx.fillStyle = '#8efaffcc';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-12, 14, -18, 7);
-    ctx.quadraticCurveTo(-8, 1, 0, 0);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // EXPRESSIVE ANGRY FACE (glowing eye, angry slanted eyebrow, grinning electric mouth)
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(16, -4, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#092338';
-    ctx.beginPath();
-    ctx.arc(18, -4, 3.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff994';
-    ctx.beginPath();
-    ctx.arc(16.8, -5.8, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-    // Fierce furrowed eyebrow
-    ctx.strokeStyle = '#073552';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(9, -11);
-    ctx.lineTo(23, -8);
-    ctx.stroke();
-    // Cheeky fierce open electric mouth with sharp teeth
-    ctx.fillStyle = '#072a42';
-    ctx.strokeStyle = '#041a2b';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.ellipse(21, 7, 7.5, 4.2 + Math.abs(Math.sin(frame * 0.25)) * 1.8, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fff9c4';
-    ctx.beginPath();
-    ctx.moveTo(17, 5); ctx.lineTo(19, 9); ctx.lineTo(21, 5);
-    ctx.moveTo(22, 4.5); ctx.lineTo(24, 8.5); ctx.lineTo(26, 4.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore(); // end facing flip
-
-    // Crackling lightning bolts radiating all around the electric fish body
-    ctx.shadowColor = '#fff77a';
-    ctx.shadowBlur = 12;
-    ctx.strokeStyle = (frame % 8 < 4) ? '#fff77a' : '#80fbff';
-    ctx.lineWidth = 2.4;
-    for(let s = 0; s < 4; s++){
-      const ang = frame * 0.1 + s * (Math.PI / 2);
-      const sxp = Math.cos(ang) * 41;
-      const syp = Math.sin(ang) * 27;
-      ctx.beginPath();
-      ctx.moveTo(sxp - 6, syp - 7);
-      ctx.lineTo(sxp + 2, syp - 1);
-      ctx.lineTo(sxp - 3, syp + 2);
-      ctx.lineTo(sxp + 6, syp + 8);
-      ctx.stroke();
-    }
-
-    // HP badge beneath electric fish
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#04273ecc';
-    ctx.beginPath();
-    ctx.roundRect(-16, 26, 32, 14, 7);
-    ctx.fill();
-    ctx.fillStyle = '#fff999';
-    ctx.font = 'bold 10px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText(`⚡${e.hp}/${e.maxHp}`, 0, 36);
-    ctx.restore();
-  }
-
-  // ==================== 2. BAIACU VENENOSO (AUTÊNTICO BAIACU COM ESPINHOS, BARRIGA, NADADEIRAS E CARA) ====================
-  else if(e.kind === 'puffer'){
-    const cx = e.w / 2;
-    const cy = e.h / 2;
-    const inf = e.inflateAmt || 0; // 0 = normal, 1 = puffed up with spikes!
-    const facing = e.dir >= 0 ? 1 : -1;
-    const rx = 25 + inf * 12;
-    const ry = 21 + inf * 14;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(facing, 1);
-
-    // Subtle toxic glow when inflated
-    if(inf > 0.25){
-      const tGlow = ctx.createRadialGradient(0, 0, rx * 0.4, 0, 0, rx + 22);
-      tGlow.addColorStop(0, `rgba(175, 255, 95, ${0.42 * inf})`);
-      tGlow.addColorStop(1, 'rgba(110, 40, 180, 0)');
-      ctx.fillStyle = tGlow;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx + 22, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Tail fin (wagging fish tail)
-    const tailWag = Math.sin(frame * 0.28 + e.bob) * 5;
-    ctx.fillStyle = '#d9b44a';
-    ctx.strokeStyle = '#6b4d16';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-rx + 4, 0);
-    ctx.lineTo(-rx - 15, -10 + tailWag);
-    ctx.quadraticCurveTo(-rx - 10, tailWag * 0.5, -rx - 15, 10 + tailWag);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Small dorsal fin on top
-    ctx.fillStyle = '#e0be5a';
-    ctx.beginPath();
-    ctx.moveTo(-6, -ry + 2);
-    ctx.quadraticCurveTo(-12, -ry - 10, 4, -ry - 3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // SHARP PUFFERFISH SPINES radiating around the entire body!
-    const spineCount = 14;
-    const spineLen = 5 + inf * 13;
-    ctx.fillStyle = inf > 0.4 ? '#d8ff72' : '#f4e3a4';
-    ctx.strokeStyle = '#5c4616';
-    ctx.lineWidth = 1.4;
-    for(let i = 0; i < spineCount; i++){
-      const ang = (i / spineCount) * Math.PI * 2;
-      const bx = Math.cos(ang) * (rx - 2);
-      const by = Math.sin(ang) * (ry - 2);
-      const tx = Math.cos(ang) * (rx + spineLen);
-      const ty = Math.sin(ang) * (ry + spineLen);
-      const perpX = -Math.sin(ang) * (3.5 + inf * 1.5);
-      const perpY = Math.cos(ang) * (3.5 + inf * 1.5);
-      ctx.beginPath();
-      ctx.moveTo(bx + perpX, by + perpY);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(bx - perpX, by - perpY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Round plump pufferfish body (golden-olive back, shifts greenish-toxic when puffed)
-    const bodyGrad = ctx.createRadialGradient(4, -8, 4, 0, 0, rx + 4);
-    bodyGrad.addColorStop(0, inf > 0.5 ? '#c4e657' : '#f5d469');
-    bodyGrad.addColorStop(0.65, inf > 0.5 ? '#79b83d' : '#c99c38');
-    bodyGrad.addColorStop(1, inf > 0.5 ? '#4c7d29' : '#8c6821');
-    ctx.fillStyle = bodyGrad;
-    ctx.strokeStyle = '#594214';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Classic cream-white pufferfish belly!
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx - 1, ry - 1, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = inf > 0.5 ? '#f2ffcf' : '#fff7d6';
-    ctx.beginPath();
-    ctx.ellipse(4, ry * 0.58, rx * 0.92, ry * 0.62, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Classic brown/olive spots along the pufferfish back
-    ctx.fillStyle = inf > 0.5 ? '#46701e88' : '#7a521988';
-    [[-12,-9,4.2],[-2,-13,3.5],[8,-10,3.8],[-16,1,3.2],[-5,-3,3]].forEach(([sxP,syP,sr]) => {
-      ctx.beginPath(); ctx.arc(sxP, syP, sr, 0, Math.PI * 2); ctx.fill();
+    // Resize
+    window.addEventListener('resize', ()=>{
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
-    ctx.restore();
 
-    // Fluttering side pectoral fin
-    const flap = Math.sin(frame * 0.35 + e.bob) * 0.45;
-    ctx.save();
-    ctx.translate(-3, 4);
-    ctx.rotate(flap);
-    ctx.fillStyle = '#ffe594dd';
-    ctx.strokeStyle = '#735318';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.ellipse(-6, 3, 8, 5, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // EXPRESSIVE PUFFERFISH FACE: big eyes, puffed cheeks, puckered fish lips!
-    // Left & right big cartoon eyes
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#2d2310';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(10, -7, 6.2 + inf * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(21, -6, 5.2 + inf * 1.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Pupils & glints
-    ctx.fillStyle = '#181818';
-    ctx.beginPath(); ctx.arc(12, -7, 2.7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(22.5, -6, 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(10.8, -8.8, 1.1, 0, Math.PI * 2); ctx.arc(21.4, -7.6, 1, 0, Math.PI * 2); ctx.fill();
-
-    // Eyebrows: surprised normally, angry/strained when puffed!
-    ctx.strokeStyle = '#472f0d';
-    ctx.lineWidth = 2.4;
-    if(inf > 0.45){
-      ctx.beginPath();
-      ctx.moveTo(4, -15); ctx.lineTo(15, -12);
-      ctx.moveTo(26, -14); ctx.lineTo(18, -11);
-      ctx.stroke();
-    }else{
-      ctx.beginPath();
-      ctx.arc(10, -11, 5, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-    }
-
-    // Rosy puffed cheek
-    ctx.fillStyle = inf > 0.45 ? 'rgba(190, 90, 220, 0.45)' : 'rgba(255, 130, 120, 0.42)';
-    ctx.beginPath(); ctx.ellipse(9, 4, 5.5, 3.8, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Signature puckered pufferfish mouth — opens wide when spitting poison!
-    const spitting = (e.spitAnim || 0) > 0;
-    const mx = rx - 2;
-    const my = 4;
-    if(spitting){
-      // Wide open spitting mouth with toxic green burst
-      ctx.fillStyle = '#e06b5c';
-      ctx.strokeStyle = '#5c2119';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.ellipse(mx + 2, my, 7.5, 8.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#3b0c12';
-      ctx.beginPath();
-      ctx.ellipse(mx + 3, my, 4.6, 5.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Toxic spit stream leaving the mouth
-      ctx.fillStyle = '#a8ff4f';
-      ctx.beginPath();
-      ctx.arc(mx + 11, my - 2, 3.8, 0, Math.PI * 2);
-      ctx.arc(mx + 18, my + 2, 2.8, 0, Math.PI * 2);
-      ctx.arc(mx + 15, my - 6, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }else{
-      // Expressive thick lips ("o" mouth)
-      ctx.fillStyle = '#e86f5e';
-      ctx.strokeStyle = '#5c2119';
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      ctx.ellipse(mx, my, 5.8, 6.6 - inf * 1.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#4a1014';
-      ctx.beginPath();
-      ctx.ellipse(mx + 0.8, my, 2.7, 3.2 - inf * 0.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  // ==================== 3. CARANGUEJO NERVOSO (PUÃS ANIMADAS + CARA BEM BRAVA) ====================
-  else if(e.kind === 'crab'){
-    const cx = e.w / 2;
-    const cy = e.h / 2 + 4;
-    const pinch = Math.abs(Math.sin(frame * 0.22 + e.bob)) * 0.42;
-    const legStep = Math.sin(frame * 0.35 + e.bob) * 4;
-    const angry = (player && player.grabbedBy === e) || e.angryTimer > 0;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // 6 jointed walking legs
-    ctx.strokeStyle = '#c43c2b';
-    ctx.lineWidth = 4.2;
-    ctx.lineCap = 'round';
-    for(let i = 0; i < 3; i++){
-      const s = (i % 2 ? 1 : -1) * legStep;
-      // Left legs
-      ctx.beginPath();
-      ctx.moveTo(-18, 6 + i * 5);
-      ctx.lineTo(-30, 12 + i * 5 + s);
-      ctx.lineTo(-34, 22 + i * 2);
-      ctx.stroke();
-      // Right legs
-      ctx.beginPath();
-      ctx.moveTo(18, 6 + i * 5);
-      ctx.lineTo(30, 12 + i * 5 - s);
-      ctx.lineTo(34, 22 + i * 2);
-      ctx.stroke();
-    }
-
-    // Two big raised snapping pincers (puãs) that clearly open and close!
-    const clawOpen = angry ? (0.45 + Math.abs(Math.sin(frame * 0.38)) * 0.5) : (0.18 + Math.abs(Math.sin(frame * 0.2 + e.bob)) * 0.52);
-    for(const side of [-1, 1]){
-      ctx.save();
-      ctx.translate(side * 24, -6);
-      ctx.rotate(side * (-0.32 + (angry ? Math.sin(frame * 0.5) * 0.28 : Math.sin(frame * 0.14 + e.bob) * 0.12)));
-      // Claw arm
-      ctx.strokeStyle = '#d94832';
-      ctx.lineWidth = 6.5;
-      ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(side * 9, -11); ctx.stroke();
-      // Pincer joint
-      ctx.translate(side * 9, -14);
-      ctx.fillStyle = '#ff573d';
-      ctx.strokeStyle = '#7d160b';
-      ctx.lineWidth = 2;
-      // Outer pincer jaw (opens outward)
-      ctx.save();
-      ctx.rotate(side * -clawOpen);
-      ctx.beginPath();
-      ctx.moveTo(0, 2);
-      ctx.quadraticCurveTo(side * 15, -4, side * 12, -17);
-      ctx.quadraticCurveTo(side * 4, -12, 0, -2);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
-      // Inner pincer jaw (opens inward)
-      ctx.save();
-      ctx.rotate(side * clawOpen);
-      ctx.beginPath();
-      ctx.moveTo(0, 2);
-      ctx.quadraticCurveTo(side * -12, -4, side * -8, -16);
-      ctx.quadraticCurveTo(side * -2, -10, 0, -2);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
-      ctx.restore();
-    }
-
-    // Shell body
-    const crabGrad = ctx.createRadialGradient(0, -4, 4, 0, 2, 28);
-    crabGrad.addColorStop(0, '#ff785c');
-    crabGrad.addColorStop(1, '#c93322');
-    ctx.fillStyle = crabGrad;
-    ctx.strokeStyle = '#7d1b10';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 26, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Eye stalks + large expressive white eyes
-    ctx.strokeStyle = '#c93322';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(-12, -20); ctx.moveTo(10, -10); ctx.lineTo(12, -20); ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#261414';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(-12, -21, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(12, -21, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Pupils looking toward player
-    const look = (player && player.x < e.x) ? -2 : 2;
-    ctx.fillStyle = '#111';
-    ctx.beginPath(); ctx.arc(-12 + look, -20, 3, 0, Math.PI * 2); ctx.arc(12 + look, -20, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(-13.2 + look, -22, 1.1, 0, Math.PI * 2); ctx.arc(10.8 + look, -22, 1.1, 0, Math.PI * 2); ctx.fill();
-
-    // BIG FURROWED ANGRY EYEBROWS (classic nervous crab look!)
-    ctx.strokeStyle = '#3b0904';
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-20, -28); ctx.lineTo(-5, -23);
-    ctx.moveTo(20, -28); ctx.lineTo(5, -23);
-    ctx.stroke();
-
-    // Animated opening/chomping angry crab mouth with tongue & sharp teeth!
-    const mouthOpen = angry ? (5 + Math.abs(Math.sin(frame * 0.45)) * 7) : (2 + Math.abs(Math.sin(frame * 0.18 + e.bob)) * 6);
-    ctx.fillStyle = '#4a0909';
-    ctx.strokeStyle = '#3b0704';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 7, 13, 3.5 + mouthOpen * 0.65, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // Red tongue inside open mouth
-    if(mouthOpen > 3.5){
-      ctx.fillStyle = '#ff6b81';
-      ctx.beginPath();
-      ctx.ellipse(0, 9 + mouthOpen * 0.25, 7, 3, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Upper teeth
-    ctx.fillStyle = '#fff';
-    for(let t = -8; t <= 8; t += 5.3){
-      ctx.beginPath();
-      ctx.moveTo(t - 2, 7 - mouthOpen * 0.45);
-      ctx.lineTo(t, 7 - mouthOpen * 0.45 + 4);
-      ctx.lineTo(t + 2, 7 - mouthOpen * 0.45);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Pulsing comic anger vein when nervous/grabbing
-    if(angry || frame % 50 < 25){
-      ctx.strokeStyle = '#fff176';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(19, -8); ctx.lineTo(23, -12);
-      ctx.moveTo(23, -8); ctx.lineTo(19, -12);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // ==================== 4. OSTRA MORDEDORA (ABRE E FECHA, DENTES, PÉROLA E EXPRESSÃO MALANDRA) ====================
-  else if(e.kind === 'oyster'){
-    const cx = e.w / 2;
-    const cy = e.h / 2 + 8;
-    const open = e.openAmount || 0; // 0 = closed, 1 = wide open!
-    const facing = e.dir >= 0 ? 1 : -1;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(facing, 1);
-
-    // Bottom shell half
-    ctx.fillStyle = '#8b5e8f';
-    ctx.strokeStyle = '#4d2d52';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(0, 12, 32, 14, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Inside fleshy pink mouth when open
-    if(open > 0.08){
-      ctx.fillStyle = '#571636';
-      ctx.beginPath();
-      ctx.ellipse(4, 6 - open * 6, 26, 7 + open * 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pink tongue/mantle
-      ctx.fillStyle = '#f28cb1';
-      ctx.beginPath();
-      ctx.ellipse(5, 11, 20, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Gleaming pearl inside the mouth
-      const pg = ctx.createRadialGradient(8, 3, 1, 10, 5, 9);
-      pg.addColorStop(0, '#ffffff');
-      pg.addColorStop(0.65, '#daf9ff');
-      pg.addColorStop(1, '#84b4c4');
-      ctx.fillStyle = pg;
-      ctx.beginPath();
-      ctx.arc(10, 5, 7.5 * Math.min(1, open * 1.4), 0, Math.PI * 2);
-      ctx.fill();
-
-      // Expressive mischievous eyes peeking out from inside the shell!
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#2b1326';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(-4, -2 - open * 6, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(9, -3 - open * 6, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#181818';
-      ctx.beginPath(); ctx.arc(-2, -2 - open * 6, 2.4, 0, Math.PI * 2); ctx.arc(11, -3 - open * 6, 2.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-3, -3.5 - open * 6, 1, 0, Math.PI * 2); ctx.arc(10, -4.5 - open * 6, 1, 0, Math.PI * 2); ctx.fill();
-
-      // Sharp biting teeth along bottom rim
-      ctx.fillStyle = '#fff';
-      for(let t = 0; t < 5; t++){
-        const tx = -12 + t * 8;
-        ctx.beginPath();
-        ctx.moveTo(tx, 14); ctx.lineTo(tx + 3.5, 7); ctx.lineTo(tx + 7, 14);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-
-    // Hinged top scalloped shell rotating open
-    ctx.save();
-    ctx.translate(-26, 8);
-    ctx.rotate(-open * 0.72);
-    ctx.fillStyle = '#b882ba';
-    ctx.strokeStyle = '#57325c';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(26, -30, 58, 0);
-    ctx.quadraticCurveTo(28, 7, 0, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Scallop ridges on shell
-    ctx.strokeStyle = '#e8c4eb';
-    ctx.lineWidth = 2;
-    for(let r = 0; r < 4; r++){
-      ctx.beginPath();
-      ctx.moveTo(8, -2);
-      ctx.lineTo(18 + r * 11, -13 + Math.abs(r - 1.5) * 2.5);
-      ctx.stroke();
-    }
-
-    // Upper biting teeth when open
-    if(open > 0.12){
-      ctx.fillStyle = '#fff';
-      for(let t = 0; t < 5; t++){
-        const tx = 14 + t * 8;
-        ctx.beginPath();
-        ctx.moveTo(tx, 2); ctx.lineTo(tx + 3.5, 9); ctx.lineTo(tx + 7, 2);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-    ctx.restore();
-
-    // Sleepy closed-shell eyes when shut so it always has personality
-    if(open <= 0.08){
-      ctx.strokeStyle = '#3b1c40';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(-4, -2, 4.5, 0.2, Math.PI - 0.2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(10, -2, 4.5, 0.2, Math.PI - 0.2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // ==================== 5. ÁGUA-VIVA (EXPRESSIVA E BRILHANTE) ====================
-  else{
-    const cx = e.w / 2;
-    const cy = e.h / 2;
-    const pulse = Math.sin(frame * 0.18 + e.bob) * 3;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Wavy glowing tentacles
-    ctx.strokeStyle = '#f2b8ff';
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = 'round';
-    for(let i = -2; i <= 2; i++){
-      const tx = i * 9;
-      ctx.beginPath();
-      ctx.moveTo(tx, 8);
-      ctx.quadraticCurveTo(tx + Math.sin(frame * 0.16 + i) * 7, 20, tx - Math.sin(frame * 0.16 + i) * 5, 32);
-      ctx.stroke();
-    }
-
-    // Translucent dome
-    const jGrad = ctx.createRadialGradient(-4, -10, 4, 0, -4, 28);
-    jGrad.addColorStop(0, '#ffd4ff');
-    jGrad.addColorStop(0.55, '#d678eb');
-    jGrad.addColorStop(1, '#9c3cb8');
-    ctx.fillStyle = jGrad;
-    ctx.strokeStyle = '#6f2287';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 2, 24 + pulse * 0.4, Math.PI, 0);
-    ctx.lineTo(24 + pulse * 0.4, 10);
-    ctx.quadraticCurveTo(16, 16, 8, 10);
-    ctx.quadraticCurveTo(0, 16, -8, 10);
-    ctx.quadraticCurveTo(-16, 16, -(24 + pulse * 0.4), 10);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Expressive mischievous eyes, brows & cute grin
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#331140';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(-8, -4, 5.2, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(8, -4, 5.2, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#240b30';
-    ctx.beginPath(); ctx.arc(-7.5, -3.5, 2.4, 0, Math.PI * 2); ctx.arc(8.5, -3.5, 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(-9, -5.5, 1, 0, Math.PI * 2); ctx.arc(7, -5.5, 1, 0, Math.PI * 2); ctx.fill();
-    // Mischievous eyebrows & smile
-    ctx.strokeStyle = '#471359';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-14, -12); ctx.lineTo(-4, -10);
-    ctx.moveTo(14, -12); ctx.lineTo(4, -10);
-    ctx.stroke();
-    ctx.fillStyle = '#ff94c8';
-    ctx.beginPath(); ctx.ellipse(-14, 2, 3.5, 2, 0, 0, Math.PI * 2); ctx.ellipse(14, 2, 3.5, 2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#471359';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(0, 2, 5, 0.2, Math.PI - 0.2); ctx.stroke();
-
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-function drawBoss(sx){
-  // Boss projectiles
-  if(boss.projectiles){
-    for(const p of boss.projectiles){
-      const px = p.x - camera;
-      ctx.save();
-      if(p.kind === 'pearl'){
-        ctx.fillStyle = '#f7ffff';
-        ctx.beginPath(); ctx.arc(px + 9, p.y + 9, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#89b7c4'; ctx.lineWidth = 2; ctx.stroke();
-      }else if(p.kind === 'fish'){
-        ctx.fillStyle = '#ffaa3b';
-        ctx.beginPath(); ctx.ellipse(px + 12, p.y + 7, 11, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(px + 22, p.y + 7); ctx.lineTo(px + 29, p.y + 1); ctx.lineTo(px + 29, p.y + 13); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px + 7, p.y + 6, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#182f42'; ctx.beginPath(); ctx.arc(px + 6.5, p.y + 6, 1.3, 0, Math.PI * 2); ctx.fill();
-      }else if(p.kind === 'egg'){
-        ctx.fillStyle = '#f1dfaa';
-        ctx.beginPath(); ctx.ellipse(px + 8, p.y + 9, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#9c684d'; ctx.lineWidth = 1.8; ctx.stroke();
-      }else if(p.kind === 'tentacle'){
-        ctx.strokeStyle = p.super ? '#fff47a' : '#76f6ff';
-        ctx.shadowColor = p.super ? '#fff47a' : '#50efff';
-        ctx.shadowBlur = 18;
-        ctx.lineWidth = p.super ? 11 : 8;
-        ctx.beginPath();
-        ctx.moveTo(px + 17, p.y);
-        ctx.bezierCurveTo(px + 4, p.y + 24, px + 31, p.y + 48, px + 15, p.y + p.h);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(px + 17, p.y + 22); ctx.lineTo(px + 9, p.y + 31); ctx.lineTo(px + 21, p.y + 39); ctx.stroke();
-      }else if(p.kind === 'super'){
-        ctx.fillStyle = '#fff47a';
-        ctx.shadowColor = '#fff47a';
-        ctx.shadowBlur = 15;
-        ctx.beginPath(); ctx.arc(px + 12, p.y + 12, 12 + Math.sin(frame / 3) * 3.5, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#753c00';
-        ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('⚡', px + 5, p.y + 17);
-      }else{
-        ctx.fillStyle = '#fff2da';
-        ctx.beginPath(); ctx.moveTo(px + 2, p.y); ctx.lineTo(px + 14, p.y); ctx.lineTo(px + 8, p.y + 18); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#695b54'; ctx.stroke();
-      }
-      ctx.restore();
-    }
-  }
-
-  ctx.save();
-  ctx.translate(sx, boss.y);
-  if(boss.hurtFlash > 0 && Math.floor(boss.hurtFlash / 2) % 2 === 0){
-    ctx.filter = 'brightness(1.75)';
-  }
-  ctx.scale(1.8, 1.8);
-  ctx.lineJoin = 'round';
-
-  const ellipse = (x, y, rx, ry, color) => {
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-  };
-  const angryEye = (x, y, browSlope = 1) => {
-    ellipse(x, y, 6.2, 7.2, '#fff');
-    ellipse(x - 1, y + 1, 3, 3.8, '#1a2730');
-    ellipse(x - 2, y - 1, 1.2, 1.2, '#fff');
-    ctx.strokeStyle = '#24141d';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(x - 7, y - 7 - browSlope * 2);
-    ctx.lineTo(x + 7, y - 7 + browSlope * 2);
-    ctx.stroke();
-  };
-
-  if(phase === 6){
-    ctx.save();
-    ctx.shadowColor = '#7afaff';
-    ctx.shadowBlur = 28;
-    ctx.strokeStyle = '#7df8ff';
-    ctx.lineWidth = 8;
-    for(let i = 0; i < 8; i++){
-      const tx = 12 + i * 10;
-      ctx.beginPath();
-      ctx.moveTo(tx, 55);
-      ctx.bezierCurveTo(tx - 16, 78, tx + 15, 92 + Math.sin(frame / 7 + i) * 8, tx - 8, 118);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#76e7f5bb';
-    ctx.beginPath();
-    ctx.ellipse(52, 44, 48, 41, 0, Math.PI, Math.PI * 2);
-    ctx.lineTo(100, 50);
-    ctx.quadraticCurveTo(92, 61, 83, 51);
-    ctx.quadraticCurveTo(73, 63, 63, 51);
-    ctx.quadraticCurveTo(52, 63, 41, 51);
-    ctx.quadraticCurveTo(29, 63, 19, 51);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#d9ffff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.restore();
-    angryEye(37, 37, 1);
-    angryEye(67, 37, -1);
-    ctx.fillStyle = '#fff57a';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('⚡', 44, 57);
-  }else if(phase === 1){
-    ctx.strokeStyle = '#9c4f9d';
-    ctx.lineWidth = 7;
-    for(let i = 0; i < 6; i++){
-      ctx.beginPath();
-      ctx.moveTo(22 + i * 10, 55);
-      ctx.quadraticCurveTo(5 + i * 14, 76, 15 + i * 12, 82 + Math.sin(frame / 10 + i) * 4);
-      ctx.stroke();
-    }
-    ellipse(48, 40, 33, 35, '#bc6bb4');
-    ctx.beginPath(); ctx.moveTo(48, 6); ctx.lineTo(25, 27); ctx.lineTo(70, 27); ctx.fillStyle = '#bc6bb4'; ctx.fill();
-    angryEye(36, 37, 1);
-    angryEye(60, 37, -1);
-    // Angry squid beak/frown
-    ctx.strokeStyle = '#471940';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.arc(48, 56, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-  }else if(phase === 2){
-    ctx.fillStyle = '#6a93aa';
-    ctx.beginPath();
-    ctx.moveTo(15, 50); ctx.lineTo(2, 39); ctx.lineTo(5, 68); ctx.lineTo(20, 58);
-    ctx.quadraticCurveTo(35, 73, 70, 59); ctx.lineTo(87, 53); ctx.lineTo(87, 37);
-    ctx.lineTo(68, 34); ctx.lineTo(57, 17); ctx.lineTo(47, 35);
-    ctx.quadraticCurveTo(27, 31, 15, 50);
-    ctx.fill();
-    ctx.fillStyle = '#83aabc';
-    ctx.fillRect(68, 26, 21, 42);
-    ellipse(80, 29, 10, 8, '#83aabc');
-    ellipse(80, 65, 10, 8, '#83aabc');
-    angryEye(80, 29, 1);
-    angryEye(80, 65, -1);
-    const jaw = frame % 34 < 16;
-    ctx.fillStyle = '#321f2a';
-    ctx.beginPath(); ctx.moveTo(70, 47); ctx.lineTo(91, 48); ctx.lineTo(87, jaw ? 70 : 56); ctx.lineTo(71, jaw ? 65 : 55); ctx.fill();
-    if(jaw){
-      ctx.fillStyle = '#fff';
-      for(let i = 0; i < 4; i++){
-        ctx.beginPath(); ctx.moveTo(73 + i * 4, 48); ctx.lineTo(76 + i * 4, 48); ctx.lineTo(74 + i * 4, 54); ctx.fill();
-      }
-    }
-  }else if(phase === 3){
-    ellipse(47, 50, 37, 28, '#477d55');
-    ellipse(45, 43, 31, 25, '#65a45b');
-    ctx.strokeStyle = '#315d42';
-    ctx.lineWidth = 3;
-    for(let i = 0; i < 3; i++){
-      ctx.beginPath(); ctx.moveTo(25 + i * 19, 24); ctx.lineTo(21 + i * 21, 62); ctx.stroke();
-    }
-    ctx.beginPath(); ctx.moveTo(16, 42); ctx.lineTo(73, 42); ctx.stroke();
-    ellipse(78, 48, 15, 13, '#82bd70');
-    ellipse(21, 71, 12, 6, '#82bd70');
-    ellipse(66, 72, 12, 6, '#82bd70');
-    angryEye(81, 44, -1);
-    ctx.strokeStyle = '#2d4727';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(74, 54); ctx.lineTo(88, 52); ctx.stroke();
-  }else if(phase === 4){
-    ctx.fillStyle = '#ad79a6';
-    ctx.beginPath();
-    ctx.moveTo(9, 50); ctx.quadraticCurveTo(6, 13, 48, 8); ctx.quadraticCurveTo(90, 13, 87, 50);
-    ctx.lineTo(76, 60); ctx.lineTo(20, 60); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#e5b5d3';
-    ctx.lineWidth = 3;
-    for(let i = 0; i < 5; i++){
-      ctx.beginPath(); ctx.moveTo(48, 54); ctx.lineTo(20 + i * 14, 20); ctx.stroke();
-    }
-    ellipse(48, 59, 41, 19, '#805675');
-    ellipse(48, 57, 31, 10, '#f5b9cb');
-    angryEye(35, 34, 1);
-    angryEye(61, 34, -1);
-    ellipse(48, 60, 8, 8, '#f7ffff');
-  }else{
-    ellipse(48, 35, 28, 26, '#e8dfc4');
-    ctx.fillStyle = '#252a36';
-    ctx.beginPath(); ctx.moveTo(17, 21); ctx.quadraticCurveTo(48, -8, 79, 21); ctx.lineTo(72, 29); ctx.lineTo(24, 29); ctx.fill();
-    ellipse(33, 35, 8, 9, '#263342');
-    ellipse(62, 35, 8, 9, '#263342');
-    // Glowing red pirate pupils
-    ellipse(33, 36, 2.5, 2.5, '#ff5959');
-    ellipse(62, 36, 2.5, 2.5, '#ff5959');
-    ctx.fillStyle = '#263342';
-    ctx.beginPath(); ctx.moveTo(48, 42); ctx.lineTo(41, 51); ctx.lineTo(55, 51); ctx.fill();
-    ctx.fillStyle = '#e8dfc4';
-    ctx.fillRect(39, 52, 18, 10);
-    ctx.strokeStyle = '#263342'; ctx.lineWidth = 2; ctx.strokeRect(39, 52, 18, 10);
-    for(let i = 0; i < 4; i++){
-      ctx.fillStyle = '#e8dfc4'; ctx.fillRect(24 + i * 15, 62, 8, 11);
-      ctx.strokeStyle = '#263342'; ctx.strokeRect(24 + i * 15, 62, 8, 11);
-    }
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('☠', 41, 19);
-  }
-  ctx.restore();
-}
-
-function draw(){
-  ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
-
-  if(state === 'win'){
-    drawVictory();
-    return;
-  }
-
-  drawWorld();
-
-  if(state === 'play' || state === 'paused'){
-    drawItemsAndPickups();
-
-    for(const e of enemies){
-      if(!e.alive) continue;
-      const sx = e.x - camera;
-      if(sx < -110 || sx > W + 110) continue;
-      drawEnemy(e, sx);
-    }
-
-    if(boss && boss.alive){
-      const bx = boss.x - camera;
-      if(bx > -240 && bx < W + 240) drawBoss(bx);
-    }
-
-    drawPlayer();
-
-    // Boss HP bar
-    if(boss && boss.alive && Math.abs(player.x - boss.x) < 1200){
-      ctx.fillStyle = '#06324acc';
-      ctx.beginPath(); ctx.roundRect(W / 2 - 160, 14, 320, 26, 10); ctx.fill();
-      ctx.fillStyle = '#ff5d52';
-      ctx.beginPath(); ctx.roundRect(W / 2 - 154, 19, 308 * clamp(boss.hp / boss.max, 0, 1), 16, 7); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 12px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText(`CHEFE: ${boss.kind.toUpperCase()} (${Math.ceil(boss.hp)}/${boss.max})`, W / 2, 31);
-      ctx.textAlign = 'left';
-    }
-
-    // Pizza Invincibility Banner Timer on canvas
-    if(player && player.pizzaTimer > 0){
-      const pct = player.pizzaTimer / 420;
-      ctx.fillStyle = '#3d2200cc';
-      ctx.beginPath(); ctx.roundRect(14, 14, 184, 22, 9); ctx.fill();
-      ctx.fillStyle = '#ffd147';
-      ctx.beginPath(); ctx.roundRect(18, 18, 176 * pct, 14, 6); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 11px system-ui';
-      ctx.fillText(`🍕 INVENCÍVEL ${(player.pizzaTimer / 60).toFixed(1)}s`, 24, 29);
-    }
-
-    if(state === 'paused'){
-      ctx.fillStyle = '#042c44aa';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#fff';
-      ctx.font = '900 44px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('PAUSADO', W / 2, H / 2 - 6);
-      ctx.font = 'bold 18px system-ui';
-      ctx.fillText('Aperte P para continuar · M para música', W / 2, H / 2 + 30);
-      ctx.textAlign = 'left';
-    }
-  }
-}
-
-function loop(t){
-  last = t;
-  if(state === 'play') update();
-  else frame++;
-  draw();
-  requestAnimationFrame(loop);
-}
-
-load();
-hud();
-requestAnimationFrame(loop);
-
-})();
-</script>
+    // Start
+    say("Bob recebe a notícia: os amigos estão em expedição nas profundezas!");
+    requestAnimationFrame(step);
+  </script>
 </body>
 </html>
